@@ -4,6 +4,8 @@ import { mountHeader, updateFPS } from './ui/header.js';
 import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
 import { paramsAtom, sourceAtom, playingAtom, recordingAtom } from './state.js';
+import { initLoop, setSource, startLoop } from './loop.js';
+import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 
 const CHARSET_MAP = ['ascii', 'block', 'binary', 'dots'] as const;
 
@@ -55,5 +57,23 @@ mountTransport(document.getElementById('section-transport')!, {
 const displayCanvas = document.getElementById('display') as HTMLCanvasElement;
 displayCanvas.width  = 800;
 displayCanvas.height = 600;
+
+// Init + start the RAF loop
+initLoop(displayCanvas);
+startLoop();
+
+// Click display to load a Lottie file
+displayCanvas.addEventListener('click', async () => {
+  const file = await openLottiePicker();
+  if (!file) return;
+  try {
+    const src = await createLottieSource(file);
+    setSource(src);
+    document.getElementById('rec-badge')!.textContent = src.filename;
+  } catch (err) {
+    console.error('Failed to load Lottie:', err);
+    document.getElementById('rec-badge')!.textContent = 'ERROR — invalid file';
+  }
+});
 
 export { updateFPS, displayCanvas };
