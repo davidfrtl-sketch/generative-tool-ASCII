@@ -6,6 +6,8 @@ import { mountTransport } from './ui/transport.js';
 import { paramsAtom, sourceAtom, playingAtom, recordingAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
+import { mountTextUI, createTextSource } from './sources/text.js';
+import { mountGenUI, createGenSource } from './sources/gen.js';
 
 const CHARSET_MAP = ['ascii', 'block', 'binary', 'dots'] as const;
 
@@ -14,6 +16,29 @@ mountHeader(document.getElementById('header')!);
 
 // Source selector
 mountSourceSelector(document.getElementById('section-source')!);
+
+// Source-mode extra UI (text input or gen pattern selector)
+const sourceExtraEl  = document.getElementById('section-source')!;
+const textContainer  = document.createElement('div');
+const genContainer   = document.createElement('div');
+
+sourceAtom.subscribe(mode => {
+  textContainer.remove();
+  genContainer.remove();
+  if (mode === 'text') {
+    sourceExtraEl.appendChild(textContainer);
+    mountTextUI(textContainer, src => {
+      setSource(src);
+      document.getElementById('rec-badge')!.textContent = src.filename;
+    });
+  } else if (mode === 'gen') {
+    sourceExtraEl.appendChild(genContainer);
+    mountGenUI(genContainer, src => {
+      setSource(src);
+      document.getElementById('rec-badge')!.textContent = src.filename;
+    });
+  }
+});
 
 // Params section with rotary dials
 const paramsSection = document.getElementById('section-params')!;
