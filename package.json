@@ -20,5 +20,8 @@
   },
   "devDependencies": {
     "typescript": "^5.4.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
   }
 }
