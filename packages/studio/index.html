@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII / 01 — Generative Visuals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="device">
+    <header class="header" id="header"></header>
+    <div class="display-wrap">
+      <canvas id="display"></canvas>
+      <div class="scanlines"></div>
+      <span class="badge" id="rec-badge">PREVIEW</span>
+    </div>
+    <aside class="panel">
+      <section class="section" id="section-source"></section>
+      <section class="section" id="section-params"></section>
+      <section class="section" id="section-transport"></section>
+    </aside>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
