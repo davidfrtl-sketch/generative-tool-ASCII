@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'pnpm' }
+      - run: pnpm install --frozen-lockfile
+      - name: Run core tests
+        run: pnpm --filter @gv/core test
+      - name: Build all packages
+        run: pnpm build
+      - name: Bundle size check (≤200 KB)
+        run: node scripts/size-check.mjs

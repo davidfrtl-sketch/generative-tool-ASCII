@@ -4,7 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 
-const PLAYER_BUNDLE = './packages/player/dist/ascii-player.umd.js';
+// Vite 5 with type:module outputs .umd.cjs; fall back to .umd.js for compatibility
+const PLAYER_BUNDLE = fs.existsSync('./packages/player/dist/ascii-player.umd.cjs')
+  ? './packages/player/dist/ascii-player.umd.cjs'
+  : './packages/player/dist/ascii-player.umd.js';
 const BUDGET_KB = 200;
 
 if (!fs.existsSync(PLAYER_BUNDLE)) {

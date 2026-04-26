@@ -12,7 +12,10 @@ export async function mount(
   const el = typeof selector === 'string'
     ? document.querySelector(selector)
     : selector;
-  if (!el) throw new Error(`[AsciiPlayer] mount target not found: ${String(selector)}`);
+  if (!el) {
+    console.error(`[AsciiPlayer] mount target not found: ${String(selector)}`);
+    return { play: () => {}, pause: () => {}, destroy: () => {}, setParam: () => {} };
+  }
 
   try {
     const preset = await fetchPreset(opts.preset).catch(() => ({
