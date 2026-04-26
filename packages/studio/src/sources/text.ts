@@ -1,8 +1,8 @@
 import { genText } from '@gv/core';
 import type { LottieSource } from './lottie.js';
 
-export function createTextSource(text: string): LottieSource {
-  const W = 400, H = 300;
+export function createTextSource(text: string, w = 640, h = 480): LottieSource {
+  const W = w, H = h;
   return {
     duration: Infinity,
     filename: `text:"${text}"`,
@@ -15,7 +15,7 @@ export function createTextSource(text: string): LottieSource {
 
 export function mountTextUI(
   container: HTMLElement,
-  onSource: (src: ReturnType<typeof createTextSource>) => void,
+  onText: (text: string) => void,
 ): void {
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
@@ -31,5 +31,5 @@ export function mountTextUI(
   `;
   const input  = container.querySelector('#text-input')  as HTMLInputElement;
   const button = container.querySelector('#text-apply')  as HTMLButtonElement;
-  button.addEventListener('click', () => onSource(createTextSource(input.value || 'ASCII')));
+  button.addEventListener('click', () => onText(input.value || 'ASCII'));
 }

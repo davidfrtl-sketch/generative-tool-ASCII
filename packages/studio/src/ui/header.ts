@@ -1,9 +1,10 @@
-import { sourceAtom, recordingAtom } from '../state.js';
+import { sourceAtom, recordingAtom, resolutionAtom, RESOLUTIONS } from '../state.js';
 
 export function mountHeader(el: HTMLElement) {
   const render = () => {
     const src = sourceAtom.get().toUpperCase();
     const rec = recordingAtom.get();
+    const res = resolutionAtom.get();
     el.innerHTML = `
       <div class="brand">
         <span class="logo"></span>
@@ -13,14 +14,23 @@ export function mountHeader(el: HTMLElement) {
       <div class="header-meta">
         <span>SRC <b>${src}</b></span>
         <span id="fps-display">FPS <b>–</b></span>
-        <span>OUT <b>LIVE</b></span>
+        <span id="res-btn" title="Click to change resolution"
+          style="cursor:pointer;user-select:none;border-bottom:1px solid #d4d4d0">
+          OUT <b>${res.label}</b>
+        </span>
         ${rec ? '<span class="rec-indicator">● REC</span>' : ''}
       </div>
     `;
+    el.querySelector('#res-btn')?.addEventListener('click', () => {
+      const idx  = RESOLUTIONS.indexOf(resolutionAtom.get());
+      const next = RESOLUTIONS[(idx + 1) % RESOLUTIONS.length];
+      resolutionAtom.set(next);
+    });
   };
   render();
   sourceAtom.subscribe(render);
   recordingAtom.subscribe(render);
+  resolutionAtom.subscribe(render);
 }
 
 export function updateFPS(fps: number) {

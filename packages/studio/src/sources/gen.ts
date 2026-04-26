@@ -5,8 +5,8 @@ export type GenPattern = 'noise1' | 'noise2' | 'noise4';
 
 const OCTAVES: Record<GenPattern, number> = { noise1: 1, noise2: 2, noise4: 4 };
 
-export function createGenSource(pattern: GenPattern = 'noise1'): LottieSource {
-  const W = 400, H = 300;
+export function createGenSource(pattern: GenPattern = 'noise1', w = 640, h = 480): LottieSource {
+  const W = w, H = h;
   return {
     duration: Infinity,
     filename: `gen:${pattern}`,
@@ -19,7 +19,7 @@ export function createGenSource(pattern: GenPattern = 'noise1'): LottieSource {
 
 export function mountGenUI(
   container: HTMLElement,
-  onSource: (src: ReturnType<typeof createGenSource>) => void,
+  onPattern: (pattern: GenPattern) => void,
 ): void {
   const patterns: GenPattern[] = ['noise1', 'noise2', 'noise4'];
   container.innerHTML = `
@@ -34,7 +34,7 @@ export function mountGenUI(
   `;
   container.querySelectorAll('[data-pattern]').forEach(btn => {
     btn.addEventListener('click', () => {
-      onSource(createGenSource((btn as HTMLElement).dataset.pattern as GenPattern));
+      onPattern((btn as HTMLElement).dataset.pattern as GenPattern);
     });
   });
 }

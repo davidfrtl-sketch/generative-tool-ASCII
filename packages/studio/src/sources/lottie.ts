@@ -8,13 +8,13 @@ export interface LottieSource {
   readonly filename: string;
 }
 
-export async function createLottieSource(file: File): Promise<LottieSource> {
+export async function createLottieSource(file: File, w = 640, h = 480): Promise<LottieSource> {
   const text = await file.text();
   const animationData = JSON.parse(text);
 
   const container = document.createElement('div');
   container.style.cssText =
-    'position:fixed;left:-9999px;top:-9999px;width:400px;height:400px;pointer-events:none;visibility:hidden;';
+    `position:fixed;left:-9999px;top:-9999px;width:${w}px;height:${h}px;pointer-events:none;visibility:hidden;`;
   document.body.appendChild(container);
 
   const anim: AnimationItem = lottie.loadAnimation({

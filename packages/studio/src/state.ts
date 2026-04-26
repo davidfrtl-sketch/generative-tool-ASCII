@@ -26,7 +26,17 @@ class Atom<T> {
   }
 }
 
-export const paramsAtom    = new Atom<AsciiParams>({ ...DEFAULT_PARAMS });
-export const sourceAtom    = new Atom<SourceMode>('lottie');
-export const playingAtom   = new Atom<boolean>(false);
-export const recordingAtom = new Atom<boolean>(false);
+export interface Resolution { label: string; w: number; h: number; }
+
+export const RESOLUTIONS: Resolution[] = [
+  { label: 'SD',   w: 320,  h: 240  },
+  { label: 'HD',   w: 640,  h: 480  },
+  { label: 'FHD',  w: 960,  h: 720  },
+  { label: '2K',   w: 1280, h: 960  },
+];
+
+export const paramsAtom     = new Atom<AsciiParams>({ ...DEFAULT_PARAMS });
+export const sourceAtom     = new Atom<SourceMode>('lottie');
+export const playingAtom    = new Atom<boolean>(false);
+export const recordingAtom  = new Atom<boolean>(false);
+export const resolutionAtom = new Atom<Resolution>(RESOLUTIONS[1]); // HD default

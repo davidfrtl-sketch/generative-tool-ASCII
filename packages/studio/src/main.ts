@@ -3,7 +3,7 @@ import './ui/rotary-dial.js';
 import { mountHeader, updateFPS } from './ui/header.js';
 import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
-import { paramsAtom, sourceAtom, playingAtom, recordingAtom } from './state.js';
+import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import { mountTextUI, createTextSource } from './sources/text.js';
@@ -31,13 +31,17 @@ sourceAtom.subscribe(mode => {
   genContainer.remove();
   if (mode === 'text') {
     sourceExtraEl.appendChild(textContainer);
-    mountTextUI(textContainer, src => {
+    mountTextUI(textContainer, text => {
+      const { w, h } = resolutionAtom.get();
+      const src = createTextSource(text, w, h);
       setSource(src);
       document.getElementById('rec-badge')!.textContent = src.filename;
     });
   } else if (mode === 'gen') {
     sourceExtraEl.appendChild(genContainer);
-    mountGenUI(genContainer, src => {
+    mountGenUI(genContainer, (pattern) => {
+      const { w, h } = resolutionAtom.get();
+      const src = createGenSource(pattern, w, h);
       setSource(src);
       document.getElementById('rec-badge')!.textContent = src.filename;
     });
@@ -151,11 +155,16 @@ hint.innerHTML = `
 `;
 displayWrap.appendChild(hint);
 
+// Keep reference to current lottie File for resolution changes
+let currentLottieFile: File | undefined;
+
 async function loadLottieFile(file: File) {
   hint.style.display = 'none';
   document.getElementById('rec-badge')!.textContent = 'LOADING…';
   try {
-    const src = await createLottieSource(file);
+    const { w, h } = resolutionAtom.get();
+    const src = await createLottieSource(file, w, h);
+    currentLottieFile = file;
     currentLottieFilename = src.filename;
     setSource(src);
     document.getElementById('rec-badge')!.textContent = src.filename;
@@ -187,6 +196,20 @@ displayWrap.addEventListener('drop', e => {
 // Hide hint when switching away from lottie mode
 sourceAtom.subscribe(mode => {
   hint.style.display = mode === 'lottie' && !currentLottieFilename ? 'flex' : 'none';
+});
+
+// Reload current source when resolution changes
+resolutionAtom.subscribe(() => {
+  const mode = sourceAtom.get();
+  const { w, h } = resolutionAtom.get();
+  if (mode === 'lottie' && currentLottieFile) {
+    loadLottieFile(currentLottieFile);
+  } else if (mode === 'gen') {
+    // Gen reloads automatically on next getFrame — just update dimensions live
+    // by triggering a re-render of the gen UI so new source picks up resolution
+    sourceAtom.set('gen');
+  }
+  // Text sources update on next RENDER click — no reload needed
 });
 
 // Export HTML button
