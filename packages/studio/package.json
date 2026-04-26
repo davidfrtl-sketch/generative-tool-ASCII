@@ -11,6 +11,8 @@
     "test": "echo 'no tests yet'"
   },
   "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@gv/core": "workspace:*",
     "lottie-web": "^5.12.0"
   },

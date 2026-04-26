@@ -8,6 +8,10 @@ import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import { mountTextUI, createTextSource } from './sources/text.js';
 import { mountGenUI, createGenSource } from './sources/gen.js';
+import { exportPreset, _download } from './export/preset.js';
+import { startRecording } from './export/recorder.js';
+import { convertToGif, convertToMp4 } from './export/ffmpeg.js';
+import type { RecorderHandle } from './export/recorder.js';
 
 const CHARSET_MAP = ['ascii', 'block', 'binary', 'dots'] as const;
 
@@ -68,20 +72,64 @@ paramsSection.addEventListener('dial-change', (e: Event) => {
   });
 });
 
-// Transport (callbacks wired in later tasks)
-mountTransport(document.getElementById('section-transport')!, {
-  onPlay:  () => playingAtom.set(true),
-  onPause: () => playingAtom.set(false),
-  onRec:   () => recordingAtom.set(true),
-  onStop:  () => recordingAtom.set(false),
-  onGif:   () => {},
-  onMp4:   () => {},
-});
+// Export state
+let recHandle: RecorderHandle | null = null;
+let pendingFormat: 'gif' | 'mp4' | null = null;
+let currentLottieFilename: string | undefined;
 
-// Display canvas
+// Display canvas (declared early so transport callbacks can reference it)
 const displayCanvas = document.getElementById('display') as HTMLCanvasElement;
 displayCanvas.width  = 800;
 displayCanvas.height = 600;
+
+// Transport
+mountTransport(document.getElementById('section-transport')!, {
+  onPlay:  () => playingAtom.set(true),
+  onPause: () => playingAtom.set(false),
+  onRec: () => {
+    pendingFormat = null;
+    recordingAtom.set(true);
+    recHandle = startRecording(displayCanvas);
+  },
+  onStop: async () => {
+    recordingAtom.set(false);
+    if (!recHandle) return;
+    const blob = await recHandle.stop();
+    recHandle = null;
+    if (pendingFormat === 'gif') {
+      try {
+        _download(await convertToGif(blob), 'ascii-export.gif');
+      } catch { _download(blob, 'ascii-capture.webm'); }
+    } else if (pendingFormat === 'mp4') {
+      try {
+        _download(await convertToMp4(blob), 'ascii-export.mp4');
+      } catch { _download(blob, 'ascii-capture.webm'); }
+    } else {
+      _download(blob, 'ascii-capture.webm');
+    }
+    pendingFormat = null;
+  },
+  onGif: () => {
+    pendingFormat = 'gif';
+    recordingAtom.set(true);
+    recHandle = startRecording(displayCanvas);
+  },
+  onMp4: () => {
+    pendingFormat = 'mp4';
+    recordingAtom.set(true);
+    recHandle = startRecording(displayCanvas);
+  },
+});
+
+// Export Preset button
+const exportBtn = document.createElement('button');
+exportBtn.className = 't-btn';
+exportBtn.style.cssText = 'grid-column:1/-1;margin-top:6px;';
+exportBtn.textContent = 'EXPORT PRESET';
+exportBtn.addEventListener('click', () => {
+  exportPreset(sourceAtom.get(), currentLottieFilename, paramsAtom.get());
+});
+document.getElementById('section-transport')!.appendChild(exportBtn);
 
 // Init + start the RAF loop
 initLoop(displayCanvas);
@@ -93,6 +141,7 @@ displayCanvas.addEventListener('click', async () => {
   if (!file) return;
   try {
     const src = await createLottieSource(file);
+    currentLottieFilename = src.filename;
     setSource(src);
     document.getElementById('rec-badge')!.textContent = src.filename;
   } catch (err) {
