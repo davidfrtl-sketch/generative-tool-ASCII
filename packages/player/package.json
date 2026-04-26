@@ -1,0 +1,34 @@
+{
+  "name": "@gv/player",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "WordPress embeddable ASCII player — UMD build ≤200KB gzipped",
+  "license": "MIT",
+  "main": "./dist/ascii-player.umd.js",
+  "module": "./dist/ascii-player.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/ascii-player.js",
+      "require": "./dist/ascii-player.umd.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "size-check": "node ../../scripts/size-check.mjs",
+    "test": "echo 'no tests yet'"
+  },
+  "dependencies": {
+    "@gv/core": "workspace:*",
+    "lottie-web": "^5.12.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.2",
+    "vite": "^5.0.0"
+  }
+}

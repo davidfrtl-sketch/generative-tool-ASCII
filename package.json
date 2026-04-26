@@ -1,0 +1,24 @@
+{
+  "name": "generative-visuals",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Generative visual tool converting Lottie/SVG animations into ASCII art",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "size-check": "node scripts/size-check.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.2"
+  }
+}

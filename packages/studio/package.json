@@ -1,0 +1,21 @@
+{
+  "name": "studio",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Generative Visuals editor — Lottie/text/generative source with rotary dials UI",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "echo 'no tests yet'"
+  },
+  "dependencies": {
+    "@gv/core": "workspace:*",
+    "lottie-web": "^5.12.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.2",
+    "vite": "^5.0.0"
+  }
+}
