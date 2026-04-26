@@ -71,8 +71,18 @@ export function openLottiePicker(): Promise<File | null> {
   return new Promise(resolve => {
     const input = document.createElement('input');
     input.type   = 'file';
-    input.accept = '.json,.lottie';
-    input.onchange = () => resolve(input.files?.[0] ?? null);
+    input.accept = '.json,.lottie,application/json';
+    input.style.cssText = 'position:fixed;left:-9999px;opacity:0;';
+    document.body.appendChild(input);
+
+    const cleanup = () => { input.remove(); };
+
+    input.onchange = () => { cleanup(); resolve(input.files?.[0] ?? null); };
+    input.oncancel = () => { cleanup(); resolve(null); };
+    // Fallback: if neither fires in 60s, resolve null
+    const timer = setTimeout(() => { cleanup(); resolve(null); }, 60_000);
+    input.addEventListener('change', () => clearTimeout(timer), { once: true });
+
     input.click();
   });
 }

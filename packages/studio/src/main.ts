@@ -135,10 +135,25 @@ document.getElementById('section-transport')!.appendChild(exportBtn);
 initLoop(displayCanvas);
 startLoop();
 
-// Click display to load a Lottie file
-displayCanvas.addEventListener('click', async () => {
-  const file = await openLottiePicker();
-  if (!file) return;
+// Hint overlay shown when no source is loaded
+const displayWrap = displayCanvas.parentElement!;
+const hint = document.createElement('div');
+hint.id = 'load-hint';
+hint.style.cssText = `
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;
+  color:#8a8a87;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  pointer-events:none;user-select:none;
+`;
+hint.innerHTML = `
+  <div style="font-size:28px;opacity:0.3">▼</div>
+  <div>Click or drop a .lottie / .json file</div>
+`;
+displayWrap.appendChild(hint);
+
+async function loadLottieFile(file: File) {
+  hint.style.display = 'none';
+  document.getElementById('rec-badge')!.textContent = 'LOADING…';
   try {
     const src = await createLottieSource(file);
     currentLottieFilename = src.filename;
@@ -147,7 +162,61 @@ displayCanvas.addEventListener('click', async () => {
   } catch (err) {
     console.error('Failed to load Lottie:', err);
     document.getElementById('rec-badge')!.textContent = 'ERROR — invalid file';
+    hint.style.display = 'flex';
   }
+}
+
+// Click anywhere on display-wrap to open file picker (Lottie mode only)
+displayWrap.addEventListener('click', async (e) => {
+  if (sourceAtom.get() !== 'lottie') return;
+  if ((e.target as HTMLElement).closest('button, input')) return;
+  const file = await openLottiePicker();
+  if (file) loadLottieFile(file);
 });
+
+// Drag & drop support
+displayWrap.addEventListener('dragover', e => { e.preventDefault(); displayWrap.style.outline = '2px dashed #ff5b1f'; });
+displayWrap.addEventListener('dragleave', () => { displayWrap.style.outline = ''; });
+displayWrap.addEventListener('drop', e => {
+  e.preventDefault();
+  displayWrap.style.outline = '';
+  const file = e.dataTransfer?.files[0];
+  if (file && sourceAtom.get() === 'lottie') loadLottieFile(file);
+});
+
+// Hide hint when switching away from lottie mode
+sourceAtom.subscribe(mode => {
+  hint.style.display = mode === 'lottie' && !currentLottieFilename ? 'flex' : 'none';
+});
+
+// Export HTML button
+const exportHtmlBtn = document.createElement('button');
+exportHtmlBtn.className = 't-btn';
+exportHtmlBtn.style.cssText = 'grid-column:1/-1;margin-top:4px;';
+exportHtmlBtn.textContent = 'EXPORT HTML';
+exportHtmlBtn.addEventListener('click', () => {
+  const ctx = displayCanvas.getContext('2d');
+  if (!ctx) return;
+  const w = displayCanvas.width, h = displayCanvas.height;
+  if (w === 0 || h === 0) return;
+  // Capture current frame as data URL
+  const dataUrl = displayCanvas.toDataURL('image/png');
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASCII Export</title>
+<style>
+  body { margin:0; background:#1a1a1a; display:grid; place-items:center; min-height:100vh; }
+  img  { image-rendering:pixelated; max-width:100%; }
+</style>
+</head>
+<body>
+  <img src="${dataUrl}" width="${w}" height="${h}" alt="ASCII art export">
+</body>
+</html>`;
+  _download(new Blob([html], { type: 'text/html' }), 'ascii-export.html');
+});
+document.getElementById('section-transport')!.appendChild(exportHtmlBtn);
 
 export { updateFPS, displayCanvas };
