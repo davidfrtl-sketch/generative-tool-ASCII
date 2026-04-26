@@ -4,7 +4,7 @@
   "type": "module",
   "description": "ASCII rendering engine — pure TypeScript, zero dependencies",
   "license": "MIT",
-  "main": "./dist/core.umd.js",
+  "main": "./dist/core.umd.cjs",
   "module": "./dist/core.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -13,7 +13,7 @@
   "exports": {
     ".": {
       "import": "./dist/core.js",
-      "require": "./dist/core.umd.js",
+      "require": "./dist/core.umd.cjs",
       "types": "./dist/index.d.ts"
     }
   },
