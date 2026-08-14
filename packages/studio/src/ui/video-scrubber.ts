@@ -15,6 +15,8 @@ export function mountVideoScrubber(
   let dragging = false;
   input.addEventListener('pointerdown', () => { dragging = true; });
   input.addEventListener('pointerup',   () => { dragging = false; });
+  input.addEventListener('pointercancel', () => { dragging = false; });
+  input.addEventListener('lostpointercapture', () => { dragging = false; });
 
   input.addEventListener('input', () => {
     const src = getSource();

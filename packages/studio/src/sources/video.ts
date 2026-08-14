@@ -29,7 +29,7 @@ export async function createVideoSource(file: File, w = 640, h = 480): Promise<V
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
 
   return {
-    duration: video.duration || Infinity,
+    duration: video.duration || 0,
     filename: file.name,
 
     getFrame(_t: number, _speed: number): ImageData | null {
@@ -67,7 +67,8 @@ export async function createVideoSource(file: File, w = 640, h = 480): Promise<V
 
     destroy() {
       video.pause();
-      video.src = '';
+      video.removeAttribute('src');
+      video.load();
       URL.revokeObjectURL(url);
     },
   };

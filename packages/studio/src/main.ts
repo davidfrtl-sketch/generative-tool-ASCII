@@ -43,6 +43,7 @@ const genContainer   = document.createElement('div');
 
 let activeCameraSource: LottieSource | null = null;
 let activeVideoSource:  VideoSource  | null = null;
+let videoLoadGen = 0;
 
 function stopCamera() {
   activeCameraSource?.destroy();
@@ -92,6 +93,8 @@ sourceAtom.subscribe(mode => {
     });
   } else if (mode === 'camera') {
     startCamera();
+  } else if (mode === 'video' && currentVideoFile) {
+    loadVideoFile(currentVideoFile);
   }
 });
 
@@ -303,12 +306,17 @@ async function loadLottieFile(file: File) {
 }
 
 async function loadVideoFile(file: File) {
+  const gen = ++videoLoadGen;
   hint.style.display = 'none';
   document.getElementById('rec-badge')!.textContent = 'LOADING…';
   try {
     const { w, h } = resolutionAtom.get();
     stopVideo();
     const src = await createVideoSource(file, w, h);
+    if (gen !== videoLoadGen || sourceAtom.get() !== 'video') {
+      src.destroy();
+      return;
+    }
     activeVideoSource = src;
     currentVideoFile   = file;
     src.setPlaybackRate(paramsAtom.get().speed);
@@ -325,7 +333,7 @@ async function loadVideoFile(file: File) {
 displayWrap.addEventListener('click', async (e) => {
   const mode = sourceAtom.get();
   if (mode !== 'lottie' && mode !== 'video') return;
-  if ((e.target as HTMLElement).closest('button, input')) return;
+  if ((e.target as HTMLElement).closest('button, input, .video-scrub-wrap')) return;
   if (mode === 'lottie') {
     const file = await openLottiePicker();
     if (file) loadLottieFile(file);
