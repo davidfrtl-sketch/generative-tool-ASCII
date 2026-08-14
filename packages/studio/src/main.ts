@@ -6,12 +6,15 @@ import { mountTransport } from './ui/transport.js';
 import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
 import { mountShapeSlots } from './ui/shape-slots.js';
 import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom } from './state.js';
-import { initLoop, setSource, startLoop } from './loop.js';
+import { initLoop, setSource, startLoop, renderCurrentFrame } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import type { LottieSource } from './sources/lottie.js';
 import { mountTextUI, createTextSource } from './sources/text.js';
 import { mountGenUI, createGenSource } from './sources/gen.js';
 import { createCameraSource } from './sources/camera.js';
+import { createVideoSource, openVideoPicker } from './sources/video.js';
+import type { VideoSource } from './sources/video.js';
+import { mountVideoScrubber } from './ui/video-scrubber.js';
 import { exportPreset, _download } from './export/preset.js';
 import { startRecording } from './export/recorder.js';
 import { convertToGif, convertToMp4 } from './export/ffmpeg.js';
@@ -39,10 +42,17 @@ const textContainer  = document.createElement('div');
 const genContainer   = document.createElement('div');
 
 let activeCameraSource: LottieSource | null = null;
+let activeVideoSource:  VideoSource  | null = null;
+let videoLoadGen = 0;
 
 function stopCamera() {
   activeCameraSource?.destroy();
   activeCameraSource = null;
+}
+
+function stopVideo() {
+  activeVideoSource?.destroy();
+  activeVideoSource = null;
 }
 
 async function startCamera() {
@@ -62,6 +72,7 @@ async function startCamera() {
 
 sourceAtom.subscribe(mode => {
   if (mode !== 'camera') stopCamera();
+  if (mode !== 'video') stopVideo();
   textContainer.remove();
   genContainer.remove();
   if (mode === 'text') {
@@ -82,8 +93,16 @@ sourceAtom.subscribe(mode => {
     });
   } else if (mode === 'camera') {
     startCamera();
+  } else if (mode === 'video' && currentVideoFile) {
+    loadVideoFile(currentVideoFile);
   }
 });
+
+const videoScrubWrap = document.getElementById('video-scrub-wrap')!;
+sourceAtom.subscribe(mode => {
+  videoScrubWrap.style.display = mode === 'video' ? 'block' : 'none';
+});
+mountVideoScrubber(videoScrubWrap, () => activeVideoSource, renderCurrentFrame);
 
 // Params section with rotary dials — mode-aware (ASCII vs SHAPES)
 const paramsSection = document.getElementById('section-params')!;
@@ -170,6 +189,11 @@ paramsSection.addEventListener('dial-change', (e: Event) => {
   }
 });
 
+// Keep video playback rate in sync with the speed dial
+paramsAtom.subscribe(p => {
+  activeVideoSource?.setPlaybackRate(p.speed);
+});
+
 // Export state
 let recHandle: RecorderHandle | null = null;
 let pendingFormat: 'gif' | 'mp4' | null = null;
@@ -182,8 +206,8 @@ displayCanvas.height = 600;
 
 // Transport
 mountTransport(document.getElementById('section-transport')!, {
-  onPlay:  () => playingAtom.set(true),
-  onPause: () => playingAtom.set(false),
+  onPlay:  () => { playingAtom.set(true);  activeVideoSource?.play();  },
+  onPause: () => { playingAtom.set(false); activeVideoSource?.pause(); },
   onRec: () => {
     pendingFormat = null;
     recordingAtom.set(true);
@@ -251,14 +275,18 @@ hint.style.cssText = `
   color:#8a8a87;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
   pointer-events:none;user-select:none;
 `;
-hint.innerHTML = `
-  <div style="font-size:28px;opacity:0.3">▼</div>
-  <div>Click or drop a .lottie / .json file</div>
-`;
+function updateHintText() {
+  hint.innerHTML = sourceAtom.get() === 'video'
+    ? `<div style="font-size:28px;opacity:0.3">▼</div><div>Click or drop a video file</div>`
+    : `<div style="font-size:28px;opacity:0.3">▼</div><div>Click or drop a .lottie / .json file</div>`;
+}
+updateHintText();
+sourceAtom.subscribe(updateHintText);
 displayWrap.appendChild(hint);
 
 // Keep reference to current lottie File for resolution changes
 let currentLottieFile: File | undefined;
+let currentVideoFile:  File | undefined;
 
 async function loadLottieFile(file: File) {
   hint.style.display = 'none';
@@ -277,12 +305,42 @@ async function loadLottieFile(file: File) {
   }
 }
 
-// Click anywhere on display-wrap to open file picker (Lottie mode only)
+async function loadVideoFile(file: File) {
+  const gen = ++videoLoadGen;
+  hint.style.display = 'none';
+  document.getElementById('rec-badge')!.textContent = 'LOADING…';
+  try {
+    const { w, h } = resolutionAtom.get();
+    stopVideo();
+    const src = await createVideoSource(file, w, h);
+    if (gen !== videoLoadGen || sourceAtom.get() !== 'video') {
+      src.destroy();
+      return;
+    }
+    activeVideoSource = src;
+    currentVideoFile   = file;
+    src.setPlaybackRate(paramsAtom.get().speed);
+    setSource(src);
+    document.getElementById('rec-badge')!.textContent = src.filename;
+  } catch (err) {
+    console.error('Failed to load video:', err);
+    document.getElementById('rec-badge')!.textContent = 'ERROR — invalid file';
+    hint.style.display = 'flex';
+  }
+}
+
+// Click anywhere on display-wrap to open file picker (Lottie or Video mode)
 displayWrap.addEventListener('click', async (e) => {
-  if (sourceAtom.get() !== 'lottie') return;
-  if ((e.target as HTMLElement).closest('button, input')) return;
-  const file = await openLottiePicker();
-  if (file) loadLottieFile(file);
+  const mode = sourceAtom.get();
+  if (mode !== 'lottie' && mode !== 'video') return;
+  if ((e.target as HTMLElement).closest('button, input, .video-scrub-wrap')) return;
+  if (mode === 'lottie') {
+    const file = await openLottiePicker();
+    if (file) loadLottieFile(file);
+  } else {
+    const file = await openVideoPicker();
+    if (file) loadVideoFile(file);
+  }
 });
 
 // Drag & drop support
@@ -292,12 +350,16 @@ displayWrap.addEventListener('drop', e => {
   e.preventDefault();
   displayWrap.style.outline = '';
   const file = e.dataTransfer?.files[0];
-  if (file && sourceAtom.get() === 'lottie') loadLottieFile(file);
+  if (!file) return;
+  const mode = sourceAtom.get();
+  if (mode === 'lottie') loadLottieFile(file);
+  else if (mode === 'video') loadVideoFile(file);
 });
 
-// Show hint only in lottie mode with no file loaded
+// Show hint only in lottie/video mode with no file loaded yet
 sourceAtom.subscribe(mode => {
-  hint.style.display = mode === 'lottie' && !currentLottieFilename ? 'flex' : 'none';
+  const noFileYet = mode === 'lottie' ? !currentLottieFilename : !activeVideoSource;
+  hint.style.display = (mode === 'lottie' || mode === 'video') && noFileYet ? 'flex' : 'none';
 });
 
 // Reload current source when resolution changes
@@ -307,6 +369,8 @@ resolutionAtom.subscribe(() => {
     loadLottieFile(currentLottieFile);
   } else if (mode === 'camera') {
     startCamera();
+  } else if (mode === 'video' && currentVideoFile) {
+    loadVideoFile(currentVideoFile);
   } else if (mode === 'gen') {
     // Gen reloads automatically on next getFrame — just update dimensions live
     // by triggering a re-render of the gen UI so new source picks up resolution

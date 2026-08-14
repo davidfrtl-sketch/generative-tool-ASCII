@@ -1,7 +1,7 @@
 import { DEFAULT_PARAMS, DEFAULT_SHAPE_PARAMS } from '@gv/core';
 import type { AsciiParams, ShapeParams, ShapeSlot } from '@gv/core';
 
-export type SourceMode = 'lottie' | 'text' | 'gen' | 'camera';
+export type SourceMode = 'lottie' | 'text' | 'gen' | 'camera' | 'video';
 
 type Listener<T> = (value: T) => void;
 

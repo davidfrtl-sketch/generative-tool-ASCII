@@ -107,7 +107,7 @@ html, body {
   justify-content: space-between;
 }
 
-.source-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.source-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 
 .src-btn {
   background: #fff;
@@ -159,3 +159,18 @@ html, body {
 }
 .header-meta span b { color: var(--ink); font-weight: 600; }
 .header-meta .rec-indicator { color: var(--accent); }
+
+.video-scrub-wrap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.55), transparent);
+  z-index: 3;
+}
+
+.video-scrub-wrap input[type="range"] {
+  width: 100%;
+  display: block;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

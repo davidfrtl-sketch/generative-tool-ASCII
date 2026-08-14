@@ -37,6 +37,17 @@ export function setShapeImages(images: (HTMLImageElement | null)[]): void {
   state.shapeImages = images;
 }
 
+export function renderCurrentFrame(): void {
+  if (!state.source) return;
+  const pixels = state.source.getFrame(0, 1);
+  if (!pixels) return;
+  if (renderModeAtom.get() === 'shapes') {
+    tickShapes(pixels);
+  } else {
+    tickAscii(pixels);
+  }
+}
+
 export function startLoop(): void {
   cancelAnimationFrame(state.rafId);
   state.rafId = requestAnimationFrame(tick);
