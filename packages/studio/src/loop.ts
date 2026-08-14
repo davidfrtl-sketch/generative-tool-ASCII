@@ -27,6 +27,18 @@ export function initLoop(canvas: HTMLCanvasElement): void {
   state.canvas = canvas;
 }
 
+// Resize the canvas buffer and let the display box hug the same aspect
+// ratio, instead of staying locked to the CSS default (4:3) and
+// letterboxing any source whose content isn't 4:3.
+function resizeCanvas(newW: number, newH: number): void {
+  if (state.canvas.width !== newW || state.canvas.height !== newH) {
+    state.canvas.width  = newW;
+    state.canvas.height = newH;
+    const wrap = state.canvas.parentElement;
+    if (wrap) wrap.style.aspectRatio = `${newW} / ${newH}`;
+  }
+}
+
 export function setSource(src: LottieSource): void {
   state.source    = src;
   state.startTime = performance.now() / 1000;
@@ -74,10 +86,7 @@ function tickAscii(pixels: ImageData): void {
   const newH = Math.max(1, Math.round(frame.rows * charH));
   const newW = Math.max(1, Math.round(newH * (pixels.width / pixels.height)));
 
-  if (state.canvas.width !== newW || state.canvas.height !== newH) {
-    state.canvas.width  = newW;
-    state.canvas.height = newH;
-  }
+  resizeCanvas(newW, newH);
 
   paintToCanvas(frame, ctx, {
     font:       `${fontSize}px ${fontFamily}`,
@@ -93,10 +102,7 @@ function tickShapes(pixels: ImageData): void {
   const newW            = Math.max(1, frame.cols * shapeParams.cellSize);
   const newH            = Math.max(1, frame.rows * shapeParams.cellSize);
 
-  if (state.canvas.width !== newW || state.canvas.height !== newH) {
-    state.canvas.width  = newW;
-    state.canvas.height = newH;
-  }
+  resizeCanvas(newW, newH);
 
   paintShapesToCanvas(frame, ctx, slots, state.shapeImages, {
     cellPx: shapeParams.cellSize,
