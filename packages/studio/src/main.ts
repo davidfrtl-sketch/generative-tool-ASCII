@@ -3,7 +3,8 @@ import './ui/rotary-dial.js';
 import { mountHeader, updateFPS } from './ui/header.js';
 import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
-import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom } from './state.js';
+import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
+import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import type { LottieSource } from './sources/lottie.js';
@@ -22,6 +23,7 @@ mountHeader(document.getElementById('header')!);
 
 // Source selector
 mountSourceSelector(document.getElementById('section-source')!);
+mountRenderModeToggle(document.getElementById('section-render-mode')!);
 
 // Source-mode extra UI (text input or gen pattern selector)
 const sourceExtraEl  = document.getElementById('section-source')!;
@@ -75,36 +77,86 @@ sourceAtom.subscribe(mode => {
   }
 });
 
-// Params section with rotary dials
+// Params section with rotary dials — mode-aware (ASCII vs SHAPES)
 const paramsSection = document.getElementById('section-params')!;
-paramsSection.innerHTML = `
-  <div class="section-title"><span>PARAMETERS</span><b>LIVE</b></div>
-  <div class="knobs">
-    <rotary-dial label="density"    min="0"    max="1"    value="0.62" step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
-    <rotary-dial label="contrast"   min="0.5"  max="2"    value="1.4"  step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
-    <rotary-dial label="charset"    min="0"    max="0.99" value="0.25" step="0.33" format="charset"   default="0.25"></rotary-dial>
-    <rotary-dial label="scale"      min="0.25" max="2"    value="0.8"  step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
-    <rotary-dial label="speed"      min="0.25" max="4"    value="1"    step="0.25" format="toFixed:2" default="1"></rotary-dial>
-    <rotary-dial label="jitter"     min="0"    max="1"    value="0.15" step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
-    <rotary-dial label="line-h"     min="1"    max="3"    value="2"    step="0.1"  format="toFixed:1" default="2"></rotary-dial>
-    <rotary-dial label="font"       min="0"    max="0.99" value="0"    step="0.33" format="font"      default="0"></rotary-dial>
-  </div>
-`;
+
+function renderParamsSection(): void {
+  if (renderModeAtom.get() === 'ascii') {
+    paramsSection.innerHTML = `
+      <div class="section-title"><span>PARAMETERS</span><b>LIVE</b></div>
+      <div class="knobs">
+        <rotary-dial label="density"    min="0"    max="1"    value="0.62" step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
+        <rotary-dial label="contrast"   min="0.5"  max="2"    value="1.4"  step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
+        <rotary-dial label="charset"    min="0"    max="0.99" value="0.25" step="0.33" format="charset"   default="0.25"></rotary-dial>
+        <rotary-dial label="scale"      min="0.25" max="2"    value="0.8"  step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
+        <rotary-dial label="speed"      min="0.25" max="4"    value="1"    step="0.25" format="toFixed:2" default="1"></rotary-dial>
+        <rotary-dial label="jitter"     min="0"    max="1"    value="0.15" step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
+        <rotary-dial label="line-h"     min="1"    max="3"    value="2"    step="0.1"  format="toFixed:1" default="2"></rotary-dial>
+        <rotary-dial label="font"       min="0"    max="0.99" value="0"    step="0.33" format="font"      default="0"></rotary-dial>
+      </div>
+    `;
+    return;
+  }
+
+  const sp = shapeParamsAtom.get();
+  paramsSection.innerHTML = `
+    <div class="section-title"><span>PARAMETERS</span><b>LIVE</b></div>
+    <div class="knobs">
+      <rotary-dial label="cell"      min="4" max="64"  value="${sp.cellSize}"  step="1"    format="toFixed:0" default="16"></rotary-dial>
+      <rotary-dial label="tones"     min="3" max="7"   value="${sp.toneCount}" step="1"    format="toFixed:0" default="7"></rotary-dial>
+      <rotary-dial label="scale-min" min="0" max="1"   value="${sp.scaleMin}"  step="0.05" format="toFixed:2" default="0.3"></rotary-dial>
+      <rotary-dial label="scale-max" min="0" max="1"   value="${sp.scaleMax}"  step="0.05" format="toFixed:2" default="1"></rotary-dial>
+      <rotary-dial label="rotation"  min="0" max="270" value="${sp.rotation}"  step="90"   format="toFixed:0" default="0"></rotary-dial>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button class="t-btn" id="toggle-shape-mode"  style="flex:1 1 auto">MODE: ${sp.shapeMode === 'per-tone' ? 'PER-TONE' : 'SINGLE'}</button>
+      <button class="t-btn" id="toggle-random-rot"  style="flex:1 1 auto">RANDOM ROT: ${sp.randomRotation ? 'ON' : 'OFF'}</button>
+      <button class="t-btn" id="toggle-invert"      style="flex:1 1 auto">INVERT: ${sp.invert ? 'ON' : 'OFF'}</button>
+    </div>
+  `;
+  paramsSection.querySelector('#toggle-shape-mode')!.addEventListener('click', () => {
+    shapeParamsAtom.update(p => ({ ...p, shapeMode: p.shapeMode === 'per-tone' ? 'single' : 'per-tone' }));
+    renderParamsSection();
+  });
+  paramsSection.querySelector('#toggle-random-rot')!.addEventListener('click', () => {
+    shapeParamsAtom.update(p => ({ ...p, randomRotation: !p.randomRotation }));
+    renderParamsSection();
+  });
+  paramsSection.querySelector('#toggle-invert')!.addEventListener('click', () => {
+    shapeParamsAtom.update(p => ({ ...p, invert: !p.invert }));
+    renderParamsSection();
+  });
+}
+
+renderParamsSection();
+renderModeAtom.subscribe(renderParamsSection);
 
 paramsSection.addEventListener('dial-change', (e: Event) => {
   const { value, label } = (e as CustomEvent).detail;
-  paramsAtom.update(prev => {
-    const next = { ...prev };
-    if (label === 'density')  next.density    = value;
-    if (label === 'contrast') next.contrast   = value;
-    if (label === 'scale')    next.scale      = value;
-    if (label === 'speed')    next.speed      = value;
-    if (label === 'jitter')   next.jitter     = value;
-    if (label === 'charset')  next.charset    = CHARSET_MAP[Math.round(value * 3)];
-    if (label === 'line-h')   next.lineHeight = value;
-    if (label === 'font')     next.fontIndex  = value;
-    return next;
-  });
+  if (renderModeAtom.get() === 'ascii') {
+    paramsAtom.update(prev => {
+      const next = { ...prev };
+      if (label === 'density')  next.density    = value;
+      if (label === 'contrast') next.contrast   = value;
+      if (label === 'scale')    next.scale      = value;
+      if (label === 'speed')    next.speed      = value;
+      if (label === 'jitter')   next.jitter     = value;
+      if (label === 'charset')  next.charset    = CHARSET_MAP[Math.round(value * 3)];
+      if (label === 'line-h')   next.lineHeight = value;
+      if (label === 'font')     next.fontIndex  = value;
+      return next;
+    });
+  } else {
+    shapeParamsAtom.update(prev => {
+      const next = { ...prev };
+      if (label === 'cell')      next.cellSize  = Math.round(value);
+      if (label === 'tones')     next.toneCount = Math.round(value);
+      if (label === 'scale-min') next.scaleMin  = value;
+      if (label === 'scale-max') next.scaleMax  = value;
+      if (label === 'rotation')  next.rotation  = Math.round(value) as 0 | 90 | 180 | 270;
+      return next;
+    });
+  }
 });
 
 // Export state

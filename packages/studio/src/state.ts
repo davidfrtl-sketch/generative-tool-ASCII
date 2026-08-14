@@ -1,5 +1,5 @@
-import { DEFAULT_PARAMS } from '@gv/core';
-import type { AsciiParams } from '@gv/core';
+import { DEFAULT_PARAMS, DEFAULT_SHAPE_PARAMS } from '@gv/core';
+import type { AsciiParams, ShapeParams, ShapeSlot } from '@gv/core';
 
 export type SourceMode = 'lottie' | 'text' | 'gen' | 'camera';
 
@@ -40,3 +40,11 @@ export const sourceAtom     = new Atom<SourceMode>('lottie');
 export const playingAtom    = new Atom<boolean>(false);
 export const recordingAtom  = new Atom<boolean>(false);
 export const resolutionAtom = new Atom<Resolution>(RESOLUTIONS[1]); // HD default
+
+export type RenderMode = 'ascii' | 'shapes';
+
+export const renderModeAtom  = new Atom<RenderMode>('ascii');
+export const shapeParamsAtom = new Atom<ShapeParams>({ ...DEFAULT_SHAPE_PARAMS });
+export const shapeSlotsAtom  = new Atom<ShapeSlot[]>(
+  Array.from({ length: 7 }, () => ({ svg: '', color: '#d8ff3e' })),
+);
