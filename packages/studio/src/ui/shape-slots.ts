@@ -32,7 +32,7 @@ export function mountShapeSlots(el: HTMLElement): void {
         .shape-preview svg { width: 100%; height: 100%; display: block; }
         .shape-upload-btn {
           display: flex; align-items: center; justify-content: center;
-          width: 32px; height: 20px;
+          width: 56px; height: 22px;
           background: #fff; border: 1px solid #d4d4d0; border-radius: 4px;
           color: #8a8a87; cursor: pointer;
         }
@@ -43,7 +43,7 @@ export function mountShapeSlots(el: HTMLElement): void {
         ${slots.map((slot, i) => `
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
             <label style="font-size:9px;color:#8a8a87">TONE ${i + 1}</label>
-            <div class="shape-preview" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d4d4d0;border-radius:4px;overflow:hidden">
+            <div class="shape-preview" style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d4d4d0;border-radius:4px;overflow:hidden">
               ${previewMarkup(slot)}
             </div>
             <label class="shape-upload-btn" title="Upload SVG">
@@ -52,7 +52,7 @@ export function mountShapeSlots(el: HTMLElement): void {
                 <path d="M12 16V4" /><path d="M6 10l6-6 6 6" /><path d="M4 20h16" />
               </svg>
             </label>
-            <input type="color" data-color="${i}" value="${slot.color}" style="width:32px;height:20px;border:none;padding:0" />
+            <input type="color" data-color="${i}" value="${slot.color}" style="width:56px;height:22px;border:none;padding:0" />
           </div>
         `).join('')}
       </div>
