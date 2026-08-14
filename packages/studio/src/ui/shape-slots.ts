@@ -28,7 +28,17 @@ export function mountShapeSlots(el: HTMLElement): void {
     const filled = slots.filter(s => s.svg).length;
     el.innerHTML = `
       <div class="section-title"><span>SHAPES</span><b>0${filled} / 07</b></div>
-      <style>.shape-preview svg { width: 100%; height: 100%; display: block; }</style>
+      <style>
+        .shape-preview svg { width: 100%; height: 100%; display: block; }
+        .shape-upload-btn {
+          display: flex; align-items: center; justify-content: center;
+          width: 32px; height: 20px;
+          background: #fff; border: 1px solid #d4d4d0; border-radius: 4px;
+          color: #8a8a87; cursor: pointer;
+        }
+        .shape-upload-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
+        .shape-upload-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      </style>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
         ${slots.map((slot, i) => `
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
@@ -36,7 +46,12 @@ export function mountShapeSlots(el: HTMLElement): void {
             <div class="shape-preview" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d4d4d0;border-radius:4px;overflow:hidden">
               ${previewMarkup(slot)}
             </div>
-            <input type="file" accept=".svg,image/svg+xml" data-slot="${i}" style="font-size:8px;width:64px" />
+            <label class="shape-upload-btn" title="Upload SVG">
+              <input type="file" accept=".svg,image/svg+xml" data-slot="${i}" />
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4" /><path d="M6 10l6-6 6 6" /><path d="M4 20h16" />
+              </svg>
+            </label>
             <input type="color" data-color="${i}" value="${slot.color}" style="width:32px;height:20px;border:none;padding:0" />
           </div>
         `).join('')}
