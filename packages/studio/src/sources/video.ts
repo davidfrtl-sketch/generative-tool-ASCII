@@ -1,5 +1,9 @@
 import type { LottieSource } from './lottie.js';
 
+// Cap the sampling canvas so getImageData() cost on a large source video
+// doesn't tank frame rate — the aspect ratio is preserved, only scale changes.
+const MAX_SAMPLE_DIMENSION = 960;
+
 export interface VideoSource extends LottieSource {
   seek(t: number): Promise<void>;
   getCurrentTime(): number;
@@ -27,8 +31,13 @@ export async function createVideoSource(file: File): Promise<VideoSource> {
   // Studio resolution — this is what lets the source's real aspect ratio
   // (16:9, vertical, square, whatever) propagate through renderAscii's
   // aspect-preserving paint instead of being stretched into a foreign box.
-  const w = video.videoWidth  || 640;
-  const h = video.videoHeight || 480;
+  // Downscale (preserving aspect) if the source exceeds MAX_SAMPLE_DIMENSION,
+  // so getImageData() on a 4K upload doesn't tank frame rate.
+  const nativeW = video.videoWidth  || 640;
+  const nativeH = video.videoHeight || 480;
+  const scale   = Math.min(1, MAX_SAMPLE_DIMENSION / Math.max(nativeW, nativeH));
+  const w = Math.max(1, Math.round(nativeW * scale));
+  const h = Math.max(1, Math.round(nativeH * scale));
 
   const canvas = document.createElement('canvas');
   canvas.width  = w;
