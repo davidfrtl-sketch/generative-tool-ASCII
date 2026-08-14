@@ -31,9 +31,9 @@ mountRenderModeToggle(document.getElementById('section-render-mode')!);
 
 const shapesSection = document.getElementById('section-shapes')!;
 mountShapeSlots(shapesSection);
-shapesSection.style.display = renderModeAtom.get() === 'shapes' ? 'block' : 'none';
+shapesSection.classList.toggle('disabled', renderModeAtom.get() !== 'shapes');
 renderModeAtom.subscribe(mode => {
-  shapesSection.style.display = mode === 'shapes' ? 'block' : 'none';
+  shapesSection.classList.toggle('disabled', mode !== 'shapes');
 });
 
 // Source-mode extra UI (text input or gen pattern selector)

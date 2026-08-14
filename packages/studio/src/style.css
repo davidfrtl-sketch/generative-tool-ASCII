@@ -98,6 +98,12 @@ html, body {
   padding: 14px;
 }
 
+.section.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+  user-select: none;
+}
+
 .section-title {
   font-size: 9px;
   letter-spacing: 0.2em;
