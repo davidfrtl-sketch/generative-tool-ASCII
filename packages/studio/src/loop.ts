@@ -55,8 +55,13 @@ function tickAscii(pixels: ImageData): void {
   const lh            = params.lineHeight ?? 2;
   const charH          = fontSize * lh;
   const fontFamily     = FONT_FAMILIES[Math.min(3, Math.round((params.fontIndex ?? 0) * 3))];
-  const newW           = Math.max(1, Math.round(frame.cols * fontSize * 0.6));
-  const newH           = Math.max(1, Math.round(frame.rows * charH));
+
+  // Size the canvas from the source image's own aspect ratio (not from
+  // cols/fontSize) — paintToCanvas stretches the text horizontally to
+  // exactly fill whatever width we give it, so this is what actually
+  // determines the final on-screen proportions.
+  const newH = Math.max(1, Math.round(frame.rows * charH));
+  const newW = Math.max(1, Math.round(newH * (pixels.width / pixels.height)));
 
   if (state.canvas.width !== newW || state.canvas.height !== newH) {
     state.canvas.width  = newW;

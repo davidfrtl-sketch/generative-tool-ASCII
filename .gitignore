@@ -7,3 +7,5 @@ dist
 .env.local
 *.log
 .vite
+.claude/worktrees/
+.claude/settings.local.json
