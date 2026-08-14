@@ -1,5 +1,5 @@
-import type { AsciiParams } from '@gv/core';
-import type { SourceMode } from '../state.js';
+import type { AsciiParams, ShapeParams, ShapeSlot } from '@gv/core';
+import type { SourceMode, RenderMode } from '../state.js';
 
 export interface PresetV1 {
   version: 1;
@@ -7,12 +7,22 @@ export interface PresetV1 {
   lottie?: string;
   params:  AsciiParams;
   renderTarget: 'canvas' | 'pre';
+  renderMode?:  RenderMode;
+  shapeParams?: ShapeParams;
+  shapeSlots?:  ShapeSlot[];
+}
+
+export interface ShapeExtra {
+  renderMode:  RenderMode;
+  shapeParams: ShapeParams;
+  shapeSlots:  ShapeSlot[];
 }
 
 export function exportPreset(
   source: SourceMode,
   filename: string | undefined,
   params: AsciiParams,
+  shapeExtra?: ShapeExtra,
 ): void {
   const preset: PresetV1 = {
     version: 1,
@@ -20,6 +30,11 @@ export function exportPreset(
     lottie:       source === 'lottie' ? filename : undefined,
     params,
     renderTarget: 'canvas',
+    ...(shapeExtra ? {
+      renderMode:  shapeExtra.renderMode,
+      shapeParams: shapeExtra.shapeParams,
+      shapeSlots:  shapeExtra.shapeSlots,
+    } : {}),
   };
   const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
   _download(blob, 'preset.json');

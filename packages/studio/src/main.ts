@@ -5,7 +5,7 @@ import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
 import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
 import { mountShapeSlots } from './ui/shape-slots.js';
-import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom } from './state.js';
+import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import type { LottieSource } from './sources/lottie.js';
@@ -222,7 +222,15 @@ exportBtn.className = 't-btn';
 exportBtn.style.cssText = 'grid-column:1/-1;margin-top:6px;';
 exportBtn.textContent = 'EXPORT PRESET';
 exportBtn.addEventListener('click', () => {
-  exportPreset(sourceAtom.get(), currentLottieFilename, paramsAtom.get());
+  const mode = renderModeAtom.get();
+  exportPreset(
+    sourceAtom.get(),
+    currentLottieFilename,
+    paramsAtom.get(),
+    mode === 'shapes'
+      ? { renderMode: mode, shapeParams: shapeParamsAtom.get(), shapeSlots: shapeSlotsAtom.get() }
+      : undefined,
+  );
 });
 document.getElementById('section-transport')!.appendChild(exportBtn);
 
