@@ -24,7 +24,7 @@ html, body {
 }
 
 .device {
-  width: 1100px;
+  width: 1420px;
   max-height: calc(100vh - 48px);
   background: var(--panel);
   border-radius: 18px;
@@ -35,7 +35,7 @@ html, body {
     0 30px 60px -20px rgba(0,0,0,0.25),
     0 8px 20px -8px rgba(0,0,0,0.15);
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 320px 320px 1fr;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 18px;
 }
@@ -58,7 +58,7 @@ html, body {
   aspect-ratio: var(--content-aspect);
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 0 0 1px #000 inset;
   cursor: pointer;
-  order: 2;
+  order: 3;
   /* Cap by viewport height (e.g. a tall vertical video) as well as the
      grid column's width — whichever is smaller wins, so the box never
      forces the page to scroll. */
@@ -105,6 +105,8 @@ html, body {
   min-height: 0;
   overflow-y: auto;
 }
+
+.panel-secondary { order: 2; }
 
 .section {
   background: #fafaf8;
