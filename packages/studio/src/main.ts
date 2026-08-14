@@ -4,6 +4,7 @@ import { mountHeader, updateFPS } from './ui/header.js';
 import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
 import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
+import { mountShapeSlots } from './ui/shape-slots.js';
 import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
@@ -24,6 +25,13 @@ mountHeader(document.getElementById('header')!);
 // Source selector
 mountSourceSelector(document.getElementById('section-source')!);
 mountRenderModeToggle(document.getElementById('section-render-mode')!);
+
+const shapesSection = document.getElementById('section-shapes')!;
+mountShapeSlots(shapesSection);
+shapesSection.style.display = renderModeAtom.get() === 'shapes' ? 'block' : 'none';
+renderModeAtom.subscribe(mode => {
+  shapesSection.style.display = mode === 'shapes' ? 'block' : 'none';
+});
 
 // Source-mode extra UI (text input or gen pattern selector)
 const sourceExtraEl  = document.getElementById('section-source')!;
