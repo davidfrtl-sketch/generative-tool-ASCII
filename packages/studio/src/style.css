@@ -34,7 +34,7 @@ html, body {
     0 30px 60px -20px rgba(0,0,0,0.25),
     0 8px 20px -8px rgba(0,0,0,0.15);
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 320px 1fr;
   grid-template-rows: auto 1fr;
   gap: 18px;
 }
@@ -56,7 +56,8 @@ html, body {
   aspect-ratio: 4 / 3;
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 0 0 1px #000 inset;
   cursor: pointer;
-} 
+  order: 2;
+}
 
 .display-wrap canvas {
   width: 100%;
@@ -88,7 +89,7 @@ html, body {
   pointer-events: none;
 }
 
-.panel { display: flex; flex-direction: column; gap: 14px; }
+.panel { display: flex; flex-direction: column; gap: 14px; order: 1; }
 
 .section {
   background: #fafaf8;
