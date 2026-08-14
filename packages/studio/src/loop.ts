@@ -35,7 +35,10 @@ function resizeCanvas(newW: number, newH: number): void {
     state.canvas.width  = newW;
     state.canvas.height = newH;
     const wrap = state.canvas.parentElement;
-    if (wrap) wrap.style.aspectRatio = `${newW} / ${newH}`;
+    if (wrap) {
+      wrap.style.aspectRatio = `${newW} / ${newH}`;
+      wrap.style.setProperty('--content-aspect', String(newW / newH));
+    }
   }
 }
 
