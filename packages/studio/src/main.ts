@@ -310,9 +310,8 @@ async function loadVideoFile(file: File) {
   hint.style.display = 'none';
   document.getElementById('rec-badge')!.textContent = 'LOADING…';
   try {
-    const { w, h } = resolutionAtom.get();
     stopVideo();
-    const src = await createVideoSource(file, w, h);
+    const src = await createVideoSource(file);
     if (gen !== videoLoadGen || sourceAtom.get() !== 'video') {
       src.destroy();
       return;
@@ -369,14 +368,13 @@ resolutionAtom.subscribe(() => {
     loadLottieFile(currentLottieFile);
   } else if (mode === 'camera') {
     startCamera();
-  } else if (mode === 'video' && currentVideoFile) {
-    loadVideoFile(currentVideoFile);
   } else if (mode === 'gen') {
     // Gen reloads automatically on next getFrame — just update dimensions live
     // by triggering a re-render of the gen UI so new source picks up resolution
     sourceAtom.set('gen');
   }
-  // Text sources update on next RENDER click — no reload needed
+  // Video keeps its own native aspect/resolution — no reload needed on
+  // Studio resolution changes. Text sources update on next RENDER click.
 });
 
 // Export HTML button

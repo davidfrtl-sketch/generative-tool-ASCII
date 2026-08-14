@@ -8,7 +8,7 @@ export interface VideoSource extends LottieSource {
   setPlaybackRate(rate: number): void;
 }
 
-export async function createVideoSource(file: File, w = 640, h = 480): Promise<VideoSource> {
+export async function createVideoSource(file: File): Promise<VideoSource> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.src        = url;
@@ -22,6 +22,13 @@ export async function createVideoSource(file: File, w = 640, h = 480): Promise<V
   });
 
   await video.play().catch(() => {});
+
+  // Size the sampling canvas from the video's own dimensions, not a fixed
+  // Studio resolution — this is what lets the source's real aspect ratio
+  // (16:9, vertical, square, whatever) propagate through renderAscii's
+  // aspect-preserving paint instead of being stretched into a foreign box.
+  const w = video.videoWidth  || 640;
+  const h = video.videoHeight || 480;
 
   const canvas = document.createElement('canvas');
   canvas.width  = w;
