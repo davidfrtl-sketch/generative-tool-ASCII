@@ -13,6 +13,7 @@ function makeImageData(w: number, h: number, lum: number): ImageData {
 const baseParams: AsciiParams = {
   density: 0.5, contrast: 1.0, charset: 'ascii',
   scale: 1.0, speed: 1.0, jitter: 0, invert: false,
+  lineHeight: 2.0, fontIndex: 0,
 };
 
 describe('renderAscii', () => {

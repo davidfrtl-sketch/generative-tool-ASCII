@@ -14,6 +14,7 @@ describe('studio smoke', () => {
     const params: AsciiParams = {
       density: 0.62, contrast: 1.4, charset: 'block',
       scale: 0.8, speed: 1.0, jitter: 0, invert: false,
+      lineHeight: 2.0, fontIndex: 0,
     };
     const frame = renderAscii(pixels, params);
 

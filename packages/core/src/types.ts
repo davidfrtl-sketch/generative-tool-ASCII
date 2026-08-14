@@ -11,6 +11,8 @@ export interface AsciiParams {
   speed: number;         // 0.25..4.0 — animation playback rate multiplier
   jitter: number;        // 0..1   — per-cell luminance randomness
   invert: boolean;
+  lineHeight: number;    // 1.0..3.0 — vertical cell multiplier (default 2.0)
+  fontIndex: number;     // 0..0.99  — maps to FONT_FAMILIES[0..3]
 }
 
 export interface AsciiFrame {
@@ -20,10 +22,18 @@ export interface AsciiFrame {
 }
 
 export interface PaintOpts {
-  font?: string;         // default: '9px "JetBrains Mono", monospace'
-  fg?: string;           // default: '#d8ff3e'
-  bg?: string;           // default: '#1a1a1a'
+  font?:       string;   // default: '9px "JetBrains Mono", monospace'
+  fg?:         string;   // default: '#d8ff3e'
+  bg?:         string;   // default: '#1a1a1a'
+  lineHeight?: number;   // default: 2.0
 }
+
+export const FONT_FAMILIES = [
+  '"JetBrains Mono", monospace',
+  '"Courier New", Courier, monospace',
+  '"SF Mono", "Fira Mono", monospace',
+  'monospace',
+] as const;
 
 export interface NoiseParams {
   width: number;
@@ -41,11 +51,13 @@ export interface TextGenParams {
 }
 
 export const DEFAULT_PARAMS: AsciiParams = {
-  density: 0.62,
-  contrast: 1.4,
-  charset: 'block',
-  scale: 0.8,
-  speed: 1.0,
-  jitter: 0.15,
-  invert: false,
+  density:    0.62,
+  contrast:   1.4,
+  charset:    'block',
+  scale:      0.8,
+  speed:      1.0,
+  jitter:     0.15,
+  invert:     false,
+  lineHeight: 2.0,
+  fontIndex:  0,
 };

@@ -1,19 +1,26 @@
 import { sourceAtom } from '../state.js';
 import type { SourceMode } from '../state.js';
 
-const MODES: SourceMode[] = ['lottie', 'text', 'gen'];
+const MODES: SourceMode[] = ['lottie', 'text', 'gen', 'camera'];
+const LABELS: Record<SourceMode, string> = {
+  lottie:  'LOTTIE',
+  text:    'TEXT',
+  gen:     'GEN',
+  camera:  'CAM',
+};
 
 export function mountSourceSelector(el: HTMLElement) {
   const render = () => {
     const current = sourceAtom.get();
+    const idx     = MODES.indexOf(current) + 1;
     el.innerHTML = `
       <div class="section-title">
-        <span>SOURCE</span><b>0${MODES.indexOf(current) + 1} / 03</b>
+        <span>SOURCE</span><b>0${idx} / 0${MODES.length}</b>
       </div>
       <div class="source-row">
         ${MODES.map(m => `
           <div class="src-btn ${m === current ? 'active' : ''}" data-mode="${m}">
-            ${m.toUpperCase()}
+            ${LABELS[m]}
           </div>
         `).join('')}
       </div>

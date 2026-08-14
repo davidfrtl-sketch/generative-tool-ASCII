@@ -29,17 +29,23 @@ export class AsciiRenderer {
       'position:fixed;left:-9999px;top:-9999px;width:400px;height:400px;pointer-events:none;visibility:hidden;';
     document.body.appendChild(this.hidden);
 
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText =
+      'aspect-ratio:1/1;width:100%;background:#1a1a1a;display:flex;' +
+      'align-items:center;justify-content:center;overflow:hidden;';
+    mount.appendChild(wrapper);
+
     if (opts.renderTarget === 'canvas') {
       const canvas = document.createElement('canvas');
-      canvas.style.cssText = 'width:100%;height:auto;display:block;';
-      mount.appendChild(canvas);
+      canvas.style.cssText = 'max-width:100%;max-height:100%;display:block;';
+      wrapper.appendChild(canvas);
       this.display = canvas;
     } else {
       const pre = document.createElement('pre');
       pre.style.cssText =
         'font-family:"JetBrains Mono",monospace;font-size:9px;line-height:1;' +
-        'color:#d8ff3e;background:#1a1a1a;padding:1em;overflow:hidden;';
-      mount.appendChild(pre);
+        'color:#d8ff3e;margin:0;max-width:100%;max-height:100%;overflow:hidden;';
+      wrapper.appendChild(pre);
       this.display = pre;
     }
   }

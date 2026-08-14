@@ -107,7 +107,7 @@ html, body {
   justify-content: space-between;
 }
 
-.source-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.source-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
 .src-btn {
   background: #fff;
@@ -124,7 +124,7 @@ html, body {
 }
 .src-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.knobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 12px; }
+.knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; }
 
 .transport { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 

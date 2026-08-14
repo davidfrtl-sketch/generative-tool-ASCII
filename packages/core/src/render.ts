@@ -13,7 +13,7 @@ export function renderAscii(pixels: ImageData, params: AsciiParams): AsciiFrame 
   const { density, contrast, charset, customChars, jitter, invert } = params;
 
   const cellPx = Math.max(1, Math.round(lerp(20, 2, density)));
-  const cellH  = cellPx * 2;
+  const cellH  = Math.max(1, Math.round(cellPx * (params.lineHeight ?? 2)));
 
   const cols = Math.max(1, Math.floor(pixels.width  / cellPx));
   const rows = Math.max(1, Math.floor(pixels.height / cellH));

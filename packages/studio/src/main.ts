@@ -6,8 +6,10 @@ import { mountTransport } from './ui/transport.js';
 import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom } from './state.js';
 import { initLoop, setSource, startLoop } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
+import type { LottieSource } from './sources/lottie.js';
 import { mountTextUI, createTextSource } from './sources/text.js';
 import { mountGenUI, createGenSource } from './sources/gen.js';
+import { createCameraSource } from './sources/camera.js';
 import { exportPreset, _download } from './export/preset.js';
 import { startRecording } from './export/recorder.js';
 import { convertToGif, convertToMp4 } from './export/ffmpeg.js';
@@ -26,7 +28,30 @@ const sourceExtraEl  = document.getElementById('section-source')!;
 const textContainer  = document.createElement('div');
 const genContainer   = document.createElement('div');
 
+let activeCameraSource: LottieSource | null = null;
+
+function stopCamera() {
+  activeCameraSource?.destroy();
+  activeCameraSource = null;
+}
+
+async function startCamera() {
+  stopCamera();
+  const badge = document.getElementById('rec-badge')!;
+  badge.textContent = 'CAM…';
+  try {
+    const { w, h } = resolutionAtom.get();
+    const src = await createCameraSource(w, h);
+    activeCameraSource = src;
+    setSource(src);
+    badge.textContent = 'CAMERA';
+  } catch {
+    badge.textContent = 'CAM ERROR';
+  }
+}
+
 sourceAtom.subscribe(mode => {
+  if (mode !== 'camera') stopCamera();
   textContainer.remove();
   genContainer.remove();
   if (mode === 'text') {
@@ -45,6 +70,8 @@ sourceAtom.subscribe(mode => {
       setSource(src);
       document.getElementById('rec-badge')!.textContent = src.filename;
     });
+  } else if (mode === 'camera') {
+    startCamera();
   }
 });
 
@@ -53,12 +80,14 @@ const paramsSection = document.getElementById('section-params')!;
 paramsSection.innerHTML = `
   <div class="section-title"><span>PARAMETERS</span><b>LIVE</b></div>
   <div class="knobs">
-    <rotary-dial label="density"  min="0"    max="1"    value="0.62" step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
-    <rotary-dial label="contrast" min="0.5"  max="2"    value="1.4"  step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
-    <rotary-dial label="charset"  min="0"    max="0.99" value="0.25" step="0.33" format="charset"   default="0.25"></rotary-dial>
-    <rotary-dial label="scale"    min="0.25" max="2"    value="0.8"  step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
-    <rotary-dial label="speed"    min="0.25" max="4"    value="1"    step="0.25" format="toFixed:2" default="1"></rotary-dial>
-    <rotary-dial label="jitter"   min="0"    max="1"    value="0.15" step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
+    <rotary-dial label="density"    min="0"    max="1"    value="0.62" step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
+    <rotary-dial label="contrast"   min="0.5"  max="2"    value="1.4"  step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
+    <rotary-dial label="charset"    min="0"    max="0.99" value="0.25" step="0.33" format="charset"   default="0.25"></rotary-dial>
+    <rotary-dial label="scale"      min="0.25" max="2"    value="0.8"  step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
+    <rotary-dial label="speed"      min="0.25" max="4"    value="1"    step="0.25" format="toFixed:2" default="1"></rotary-dial>
+    <rotary-dial label="jitter"     min="0"    max="1"    value="0.15" step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
+    <rotary-dial label="line-h"     min="1"    max="3"    value="2"    step="0.1"  format="toFixed:1" default="2"></rotary-dial>
+    <rotary-dial label="font"       min="0"    max="0.99" value="0"    step="0.33" format="font"      default="0"></rotary-dial>
   </div>
 `;
 
@@ -66,12 +95,14 @@ paramsSection.addEventListener('dial-change', (e: Event) => {
   const { value, label } = (e as CustomEvent).detail;
   paramsAtom.update(prev => {
     const next = { ...prev };
-    if (label === 'density')  next.density  = value;
-    if (label === 'contrast') next.contrast = value;
-    if (label === 'scale')    next.scale    = value;
-    if (label === 'speed')    next.speed    = value;
-    if (label === 'jitter')   next.jitter   = value;
-    if (label === 'charset')  next.charset  = CHARSET_MAP[Math.round(value * 3)];
+    if (label === 'density')  next.density    = value;
+    if (label === 'contrast') next.contrast   = value;
+    if (label === 'scale')    next.scale      = value;
+    if (label === 'speed')    next.speed      = value;
+    if (label === 'jitter')   next.jitter     = value;
+    if (label === 'charset')  next.charset    = CHARSET_MAP[Math.round(value * 3)];
+    if (label === 'line-h')   next.lineHeight = value;
+    if (label === 'font')     next.fontIndex  = value;
     return next;
   });
 });
@@ -193,7 +224,7 @@ displayWrap.addEventListener('drop', e => {
   if (file && sourceAtom.get() === 'lottie') loadLottieFile(file);
 });
 
-// Hide hint when switching away from lottie mode
+// Show hint only in lottie mode with no file loaded
 sourceAtom.subscribe(mode => {
   hint.style.display = mode === 'lottie' && !currentLottieFilename ? 'flex' : 'none';
 });
@@ -201,9 +232,10 @@ sourceAtom.subscribe(mode => {
 // Reload current source when resolution changes
 resolutionAtom.subscribe(() => {
   const mode = sourceAtom.get();
-  const { w, h } = resolutionAtom.get();
   if (mode === 'lottie' && currentLottieFile) {
     loadLottieFile(currentLottieFile);
+  } else if (mode === 'camera') {
+    startCamera();
   } else if (mode === 'gen') {
     // Gen reloads automatically on next getFrame — just update dimensions live
     // by triggering a re-render of the gen UI so new source picks up resolution

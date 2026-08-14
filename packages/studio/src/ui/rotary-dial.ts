@@ -1,4 +1,5 @@
 const CHARSET_LABELS = ['ASCII', 'BLOCK', 'BINARY', 'DOTS'];
+const FONT_LABELS    = ['JB MONO', 'COURIER', 'SF MONO', 'SYSTEM'];
 
 function valueToRotDeg(v: number, min: number, max: number): number {
   const t = (v - min) / (max - min);
@@ -35,6 +36,7 @@ export class RotaryDial extends HTMLElement {
     const [fn, arg] = this._format.split(':');
     if (fn === 'toFixed') return this._value.toFixed(parseInt(arg ?? '2'));
     if (fn === 'charset') return CHARSET_LABELS[Math.round(this._value * 3)] ?? 'BLOCK';
+    if (fn === 'font')    return FONT_LABELS[Math.round(this._value * 3)]    ?? 'JB MONO';
     return String(this._value);
   }
 

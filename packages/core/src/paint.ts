@@ -16,7 +16,7 @@ export function paintToCanvas(
   ctx.font = font;
 
   const fontSize = parseFloat(font) || 9;
-  const charH    = fontSize * 2;
+  const charH    = fontSize * (opts.lineHeight ?? 2);
 
   const canvasW = (ctx as any).canvas?.width  ?? frame.cols * fontSize * 0.6;
   const canvasH = (ctx as any).canvas?.height ?? frame.rows * charH;

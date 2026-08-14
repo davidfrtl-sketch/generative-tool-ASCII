@@ -1,4 +1,4 @@
-import { renderAscii, paintToCanvas } from '@gv/core';
+import { renderAscii, paintToCanvas, FONT_FAMILIES } from '@gv/core';
 import { paramsAtom, playingAtom } from './state.js';
 import { updateFPS } from './ui/header.js';
 import type { LottieSource } from './sources/lottie.js';
@@ -51,13 +51,14 @@ function tick(now: number): void {
   const pixels = state.source.getFrame(t, params.speed);
 
   if (pixels) {
-    const frame  = renderAscii(pixels, params);
-    const ctx    = state.canvas.getContext('2d')!;
-
-    const fontSize = 9 * params.scale;
-    const charH    = fontSize * 2;
-    const newW     = Math.max(1, Math.round(frame.cols * fontSize * 0.6));
-    const newH     = Math.max(1, Math.round(frame.rows * charH));
+    const frame      = renderAscii(pixels, params);
+    const ctx        = state.canvas.getContext('2d')!;
+    const fontSize   = 9 * params.scale;
+    const lh         = params.lineHeight ?? 2;
+    const charH      = fontSize * lh;
+    const fontFamily = FONT_FAMILIES[Math.min(3, Math.round((params.fontIndex ?? 0) * 3))];
+    const newW       = Math.max(1, Math.round(frame.cols * fontSize * 0.6));
+    const newH       = Math.max(1, Math.round(frame.rows * charH));
 
     if (state.canvas.width !== newW || state.canvas.height !== newH) {
       state.canvas.width  = newW;
@@ -65,7 +66,8 @@ function tick(now: number): void {
     }
 
     paintToCanvas(frame, ctx, {
-      font: `${fontSize}px "JetBrains Mono", monospace`,
+      font:       `${fontSize}px ${fontFamily}`,
+      lineHeight: lh,
     });
   }
 
