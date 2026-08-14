@@ -90,17 +90,18 @@ const paramsSection = document.getElementById('section-params')!;
 
 function renderParamsSection(): void {
   if (renderModeAtom.get() === 'ascii') {
+    const p = paramsAtom.get();
     paramsSection.innerHTML = `
       <div class="section-title"><span>PARAMETERS</span><b>LIVE</b></div>
       <div class="knobs">
-        <rotary-dial label="density"    min="0"    max="1"    value="0.62" step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
-        <rotary-dial label="contrast"   min="0.5"  max="2"    value="1.4"  step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
-        <rotary-dial label="charset"    min="0"    max="0.99" value="0.25" step="0.33" format="charset"   default="0.25"></rotary-dial>
-        <rotary-dial label="scale"      min="0.25" max="2"    value="0.8"  step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
-        <rotary-dial label="speed"      min="0.25" max="4"    value="1"    step="0.25" format="toFixed:2" default="1"></rotary-dial>
-        <rotary-dial label="jitter"     min="0"    max="1"    value="0.15" step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
-        <rotary-dial label="line-h"     min="1"    max="3"    value="2"    step="0.1"  format="toFixed:1" default="2"></rotary-dial>
-        <rotary-dial label="font"       min="0"    max="0.99" value="0"    step="0.33" format="font"      default="0"></rotary-dial>
+        <rotary-dial label="density"    min="0"    max="1"    value="${p.density}"    step="0.01" format="toFixed:2" default="0.62"></rotary-dial>
+        <rotary-dial label="contrast"   min="0.5"  max="2"    value="${p.contrast}"   step="0.05" format="toFixed:2" default="1.4"></rotary-dial>
+        <rotary-dial label="charset"    min="0"    max="0.99" value="${CHARSET_MAP.indexOf(p.charset) / 3}" step="0.33" format="charset"   default="0.25"></rotary-dial>
+        <rotary-dial label="scale"      min="0.25" max="2"    value="${p.scale}"      step="0.05" format="toFixed:2" default="0.8"></rotary-dial>
+        <rotary-dial label="speed"      min="0.25" max="4"    value="${p.speed}"      step="0.25" format="toFixed:2" default="1"></rotary-dial>
+        <rotary-dial label="jitter"     min="0"    max="1"    value="${p.jitter}"     step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
+        <rotary-dial label="line-h"     min="1"    max="3"    value="${p.lineHeight}" step="0.1"  format="toFixed:1" default="2"></rotary-dial>
+        <rotary-dial label="font"       min="0"    max="0.99" value="${p.fontIndex}"  step="0.33" format="font"      default="0"></rotary-dial>
       </div>
     `;
     return;
