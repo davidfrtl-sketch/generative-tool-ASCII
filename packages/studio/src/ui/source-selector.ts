@@ -1,12 +1,13 @@
 import { sourceAtom } from '../state.js';
 import type { SourceMode } from '../state.js';
 
-const MODES: SourceMode[] = ['lottie', 'text', 'gen', 'camera'];
+const MODES: SourceMode[] = ['lottie', 'text', 'gen', 'camera', 'video'];
 const LABELS: Record<SourceMode, string> = {
   lottie:  'LOTTIE',
   text:    'TEXT',
   gen:     'GEN',
   camera:  'CAM',
+  video:   'VIDEO',
 };
 
 export function mountSourceSelector(el: HTMLElement) {
