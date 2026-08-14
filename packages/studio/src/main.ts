@@ -116,6 +116,7 @@ function renderParamsSection(): void {
       <rotary-dial label="scale-min" min="0" max="1"   value="${sp.scaleMin}"  step="0.05" format="toFixed:2" default="0.3"></rotary-dial>
       <rotary-dial label="scale-max" min="0" max="1"   value="${sp.scaleMax}"  step="0.05" format="toFixed:2" default="1"></rotary-dial>
       <rotary-dial label="rotation"  min="0" max="270" value="${sp.rotation}"  step="90"   format="toFixed:0" default="0"></rotary-dial>
+      <rotary-dial label="single"    min="0" max="6"   value="${sp.singleShapeIndex}" step="1" format="toFixed:0" default="0"></rotary-dial>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button class="t-btn" id="toggle-shape-mode"  style="flex:1 1 auto">MODE: ${sp.shapeMode === 'per-tone' ? 'PER-TONE' : 'SINGLE'}</button>
@@ -163,6 +164,7 @@ paramsSection.addEventListener('dial-change', (e: Event) => {
       if (label === 'scale-min') next.scaleMin  = value;
       if (label === 'scale-max') next.scaleMax  = value;
       if (label === 'rotation')  next.rotation  = Math.round(value) as 0 | 90 | 180 | 270;
+      if (label === 'single')    next.singleShapeIndex = Math.round(value);
       return next;
     });
   }
