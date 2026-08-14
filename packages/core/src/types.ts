@@ -61,3 +61,44 @@ export const DEFAULT_PARAMS: AsciiParams = {
   lineHeight: 2.0,
   fontIndex:  0,
 };
+
+export interface ShapeParams {
+  cellSize: number;          // 4–64px, default 16 — grid resolution (square cell side)
+  toneCount: number;         // 3–7, default 7 — number of brightness buckets
+  shapeMode: 'per-tone' | 'single';
+  singleShapeIndex: number;  // slot used when shapeMode === 'single' (0..toneCount-1)
+  scaleMin: number;          // 0–1 — shape size at minimum cell brightness
+  scaleMax: number;          // 0–1 — shape size at maximum cell brightness
+  rotation: 0 | 90 | 180 | 270; // global rotation applied to every shape
+  randomRotation: boolean;   // add a random +90° multiple per cell on top of `rotation`
+  invert: boolean;           // flip tone→shape/color mapping
+}
+
+export interface ShapeSlot {
+  svg: string;    // raw SVG markup, fill color applied by recolorSvg()
+  color: string;  // hex/CSS color for this tone zone
+}
+
+export interface ShapeCell {
+  toneIndex: number;    // 0..toneCount-1, index into the ShapeSlot array
+  scale: number;         // 0–1, interpolated from scaleMin/scaleMax by cell brightness
+  rotationDeg: number;   // resolved rotation for this cell (rotation + random offset)
+}
+
+export interface ShapeFrame {
+  cols: number;
+  rows: number;
+  cells: ShapeCell[];  // length === cols * rows, row-major
+}
+
+export const DEFAULT_SHAPE_PARAMS: ShapeParams = {
+  cellSize:         16,
+  toneCount:        7,
+  shapeMode:        'per-tone',
+  singleShapeIndex: 0,
+  scaleMin:         0.3,
+  scaleMax:         1.0,
+  rotation:         0,
+  randomRotation:   false,
+  invert:           false,
+};

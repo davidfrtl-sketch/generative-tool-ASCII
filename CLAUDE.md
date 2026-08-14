@@ -84,7 +84,7 @@ Behavior:
 
 - Text and Gen modes in the Player (Studio only).
 - Audio reactivity.
-- Color ASCII (monochrome only).
+- Color ASCII in the ASCII render mode (monochrome only) — the SHAPES render mode uses per-tone color by design.
 - Multi-source compositing.
 - Cloud preset library.
 

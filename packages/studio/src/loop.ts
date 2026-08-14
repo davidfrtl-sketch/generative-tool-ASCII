@@ -1,5 +1,5 @@
-import { renderAscii, paintToCanvas, FONT_FAMILIES } from '@gv/core';
-import { paramsAtom, playingAtom } from './state.js';
+import { renderAscii, paintToCanvas, FONT_FAMILIES, renderShapes, paintShapesToCanvas } from '@gv/core';
+import { paramsAtom, playingAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom } from './state.js';
 import { updateFPS } from './ui/header.js';
 import type { LottieSource } from './sources/lottie.js';
 
@@ -10,6 +10,7 @@ interface LoopState {
   rafId:         number;
   lastFrameTime: number;
   smoothFps:     number;
+  shapeImages:   (HTMLImageElement | null)[];
 }
 
 const state: LoopState = {
@@ -19,6 +20,7 @@ const state: LoopState = {
   rafId:         0,
   lastFrameTime: performance.now(),
   smoothFps:     0,
+  shapeImages:   new Array(7).fill(null),
 };
 
 export function initLoop(canvas: HTMLCanvasElement): void {
@@ -31,6 +33,10 @@ export function setSource(src: LottieSource): void {
   playingAtom.set(true);
 }
 
+export function setShapeImages(images: (HTMLImageElement | null)[]): void {
+  state.shapeImages = images;
+}
+
 export function startLoop(): void {
   cancelAnimationFrame(state.rafId);
   state.rafId = requestAnimationFrame(tick);
@@ -41,34 +47,63 @@ export function stopLoop(): void {
   state.rafId = 0;
 }
 
+function tickAscii(pixels: ImageData): void {
+  const params      = paramsAtom.get();
+  const frame        = renderAscii(pixels, params);
+  const ctx           = state.canvas.getContext('2d')!;
+  const fontSize      = 9 * params.scale;
+  const lh            = params.lineHeight ?? 2;
+  const charH          = fontSize * lh;
+  const fontFamily     = FONT_FAMILIES[Math.min(3, Math.round((params.fontIndex ?? 0) * 3))];
+  const newW           = Math.max(1, Math.round(frame.cols * fontSize * 0.6));
+  const newH           = Math.max(1, Math.round(frame.rows * charH));
+
+  if (state.canvas.width !== newW || state.canvas.height !== newH) {
+    state.canvas.width  = newW;
+    state.canvas.height = newH;
+  }
+
+  paintToCanvas(frame, ctx, {
+    font:       `${fontSize}px ${fontFamily}`,
+    lineHeight: lh,
+  });
+}
+
+function tickShapes(pixels: ImageData): void {
+  const shapeParams = shapeParamsAtom.get();
+  const slots        = shapeSlotsAtom.get();
+  const frame          = renderShapes(pixels, shapeParams);
+  const ctx             = state.canvas.getContext('2d')!;
+  const newW            = Math.max(1, frame.cols * shapeParams.cellSize);
+  const newH            = Math.max(1, frame.rows * shapeParams.cellSize);
+
+  if (state.canvas.width !== newW || state.canvas.height !== newH) {
+    state.canvas.width  = newW;
+    state.canvas.height = newH;
+  }
+
+  paintShapesToCanvas(frame, ctx, slots, state.shapeImages, {
+    cellPx: shapeParams.cellSize,
+    cellH:  shapeParams.cellSize,
+    bg:     '#1a1a1a',
+  });
+}
+
 function tick(now: number): void {
   state.rafId = requestAnimationFrame(tick);
 
   if (!playingAtom.get() || !state.source) return;
 
   const t      = now / 1000 - state.startTime;
-  const params = paramsAtom.get();
-  const pixels = state.source.getFrame(t, params.speed);
+  const speed  = renderModeAtom.get() === 'ascii' ? paramsAtom.get().speed : 1.0;
+  const pixels = state.source.getFrame(t, speed);
 
   if (pixels) {
-    const frame      = renderAscii(pixels, params);
-    const ctx        = state.canvas.getContext('2d')!;
-    const fontSize   = 9 * params.scale;
-    const lh         = params.lineHeight ?? 2;
-    const charH      = fontSize * lh;
-    const fontFamily = FONT_FAMILIES[Math.min(3, Math.round((params.fontIndex ?? 0) * 3))];
-    const newW       = Math.max(1, Math.round(frame.cols * fontSize * 0.6));
-    const newH       = Math.max(1, Math.round(frame.rows * charH));
-
-    if (state.canvas.width !== newW || state.canvas.height !== newH) {
-      state.canvas.width  = newW;
-      state.canvas.height = newH;
+    if (renderModeAtom.get() === 'shapes') {
+      tickShapes(pixels);
+    } else {
+      tickAscii(pixels);
     }
-
-    paintToCanvas(frame, ctx, {
-      font:       `${fontSize}px ${fontFamily}`,
-      lineHeight: lh,
-    });
   }
 
   // EMA FPS
