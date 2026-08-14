@@ -5,6 +5,7 @@
   "description": "Generative visual tool converting Lottie/SVG animations into ASCII art",
   "private": true,
   "license": "MIT",
+  "packageManager": "pnpm@10.33.2",
   "engines": {
     "node": ">=18",
     "pnpm": ">=8"
