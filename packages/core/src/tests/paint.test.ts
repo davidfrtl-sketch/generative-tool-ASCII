@@ -19,10 +19,6 @@ describe('paintToCanvas', () => {
       fillStyle: '',
       fillRect: vi.fn(),
       fillText: vi.fn(),
-      measureText: vi.fn(() => ({ width: 6 })),
-      save: vi.fn(),
-      restore: vi.fn(),
-      scale: vi.fn(),
       canvas: { width: 100, height: 100 },
     } as unknown as CanvasRenderingContext2D;
 
@@ -42,10 +38,6 @@ describe('paintToCanvas', () => {
       set fillStyle(v: string) { fills.push(v); },
       fillRect: vi.fn(),
       fillText: vi.fn(),
-      measureText: vi.fn(() => ({ width: 6 })),
-      save: vi.fn(),
-      restore: vi.fn(),
-      scale: vi.fn(),
       canvas: { width: 100, height: 100 },
     } as unknown as CanvasRenderingContext2D;
 
@@ -54,45 +46,22 @@ describe('paintToCanvas', () => {
     expect(fills).toContain('#ff0000');
   });
 
-  it('scales horizontally so the row of glyphs spans the full canvas width, regardless of the font\'s natural advance width', () => {
-    // frame has 3 cols; natural measured width of a 3-char row is 6px, but
-    // the canvas is 100px wide — the row must be stretched 100/6x to
-    // reconstruct the source image's aspect ratio instead of leaving it
-    // squished to whatever width the font naturally renders at.
+  it('draws glyphs at their natural size — no horizontal scale() call', () => {
+    // Aspect correction now happens at sampling time (renderAscii samples
+    // more, narrower columns), so paintToCanvas draws text as-is with no
+    // context transform.
     const ctx = {
       font: '',
       fillStyle: '',
       fillRect: vi.fn(),
       fillText: vi.fn(),
-      measureText: vi.fn(() => ({ width: 6 })),
-      save: vi.fn(),
-      restore: vi.fn(),
       scale: vi.fn(),
       canvas: { width: 100, height: 100 },
     } as unknown as CanvasRenderingContext2D;
 
     paintToCanvas(frame, ctx, {});
 
-    expect(ctx.scale).toHaveBeenCalledWith(100 / 6, 1);
-  });
-
-  it('falls back to scale(1, 1) when the measured width is zero (e.g. an empty frame)', () => {
-    const emptyFrame: AsciiFrame = { cols: 0, rows: 0, chars: '' };
-    const ctx = {
-      font: '',
-      fillStyle: '',
-      fillRect: vi.fn(),
-      fillText: vi.fn(),
-      measureText: vi.fn(() => ({ width: 0 })),
-      save: vi.fn(),
-      restore: vi.fn(),
-      scale: vi.fn(),
-      canvas: { width: 100, height: 100 },
-    } as unknown as CanvasRenderingContext2D;
-
-    paintToCanvas(emptyFrame, ctx, {});
-
-    expect(ctx.scale).toHaveBeenCalledWith(1, 1);
+    expect(ctx.scale).not.toHaveBeenCalled();
   });
 });
 

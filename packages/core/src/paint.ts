@@ -25,23 +25,10 @@ export function paintToCanvas(
   ctx.fillRect(0, 0, canvasW, canvasH);
 
   ctx.fillStyle = fg;
-
-  // A monospace font's natural glyph-advance width isn't a fixed fraction
-  // of fontSize (it varies per font family), so measure a real row and
-  // stretch horizontally to exactly fill canvasW. Without this, the row
-  // renders at its natural (narrower) width and the reconstructed image's
-  // aspect ratio no longer matches the source — it looks squished.
-  const sampleLine   = frame.chars.slice(0, frame.cols);
-  const naturalWidth = ctx.measureText(sampleLine).width;
-  const scaleX       = naturalWidth > 0 ? canvasW / naturalWidth : 1;
-
-  ctx.save();
-  ctx.scale(scaleX, 1);
   for (let row = 0; row < frame.rows; row++) {
     const line = frame.chars.slice(row * frame.cols, (row + 1) * frame.cols);
     ctx.fillText(line, 0, (row + 1) * charH - fontSize * 0.3);
   }
-  ctx.restore();
 }
 
 export function paintToPre(frame: AsciiFrame, el: HTMLPreElement): void {

@@ -20,10 +20,23 @@ describe('renderAscii', () => {
   it('returns AsciiFrame with correct col/row counts', () => {
     const pixels = makeImageData(100, 100, 128);
     const frame = renderAscii(pixels, baseParams);
-    // density=0.5 → cellPx = round(lerp(20,2,0.5)) = round(11) = 11, cellH=22
-    expect(frame.cols).toBe(Math.floor(100 / 11));
+    // density=0.5 → cellPx = round(lerp(20,2,0.5)) = round(11) = 11, cellH=22.
+    // Columns sample a narrower cell (cellPx * GLYPH_ASPECT = 11*0.6 = 6.6 -> 7)
+    // than rows, so the natural (undistorted) glyph grid reconstructs the
+    // source's aspect ratio without stretching any character.
+    expect(frame.cols).toBe(Math.floor(100 / 7));
     expect(frame.rows).toBe(Math.floor(100 / 22));
     expect(frame.chars.length).toBe(frame.cols * frame.rows);
+  });
+
+  it('cols scale with 1/GLYPH_ASPECT relative to a naive cellPx-based column count', () => {
+    // A 400x100 image at density=1.0 (cellPx=2, cellH=4): naive cols would be
+    // floor(400/2)=200, but the aspect-correct column cell is 2*0.6=1.2 -> 1,
+    // giving many more (narrower) columns so undistorted glyphs still span
+    // the full width proportionally.
+    const pixels = makeImageData(400, 100, 128);
+    const frame = renderAscii(pixels, { ...baseParams, density: 1.0 });
+    expect(frame.cols).toBeGreaterThan(200);
   });
 
   it('all-white image maps to last charset char (no invert)', () => {
