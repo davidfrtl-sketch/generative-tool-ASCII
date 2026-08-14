@@ -16,9 +16,10 @@ cell (a character vs. a colored SVG shape), not how the source image is sampled.
 
 - **In scope:** a new "SHAPES" render mode in Studio, selectable independently of the
   existing SOURCE (Lottie/Text/Gen/Camera). Full parity with the reference project's control
-  set: tone-zone count (3–7), per-tone vs. single shape mode, shape scale range, 90° rotation
-  (global + per-cell random), invert, and up to 7 user-uploaded SVG shapes (one per tone
-  zone) each with its own fill color. Existing GIF/MP4/HTML export paths, unchanged.
+  set: grid resolution (cell size), tone-zone count (3–7), per-tone vs. single shape mode,
+  shape scale range, 90° rotation (global + per-cell random), invert, and up to 7
+  user-uploaded SVG shapes (one per tone zone) each with its own fill color. Existing
+  GIF/MP4/HTML export paths, unchanged.
 - **Out of scope:** Player. This mode ships in Studio only; the Player runtime keeps its
   current Lottie → monochrome-ASCII pipeline. Bringing shapes to Player is a future,
   separately-scoped project.
@@ -30,6 +31,7 @@ cell (a character vs. a colored SVG shape), not how the source image is sampled.
 
 ```ts
 export interface ShapeParams {
+  cellSize: number;          // 4–64px, default 16 — grid resolution (square cell side)
   toneCount: number;         // 3–7, default 7 — number of brightness buckets
   shapeMode: 'per-tone' | 'single';
   singleShapeIndex: number;  // slot used when shapeMode === 'single' (0..toneCount-1)
@@ -58,7 +60,7 @@ export interface ShapeFrame {
 }
 ```
 
-Default `ShapeParams`: `{ toneCount: 7, shapeMode: 'per-tone', singleShapeIndex: 0, scaleMin: 0.3, scaleMax: 1.0, rotation: 0, randomRotation: false, invert: false }`.
+Default `ShapeParams`: `{ cellSize: 16, toneCount: 7, shapeMode: 'per-tone', singleShapeIndex: 0, scaleMin: 0.3, scaleMax: 1.0, rotation: 0, randomRotation: false, invert: false }`.
 
 Empty slots (`svg: ''`) fall back to a built-in circle shape at render time, matching the
 reference project's behavior — this keeps the mode usable before the user uploads anything.
@@ -87,11 +89,9 @@ project — a pure refactor, covered by the existing `renderAscii` test suite (m
 unchanged assertions).
 
 **`renderShapes(pixels: ImageData, params: ShapeParams): ShapeFrame`** (new file
-`packages/core/src/shapes.ts`) — computes `cellPx`/`cellH` the same way `renderAscii` does
-(reusing the existing density→cell-size formula isn't part of `ShapeParams`, so shape mode
-reuses a fixed default grid density; see Open Question below — resolved: shape mode gets its
-own implicit grid resolution derived from `toneCount`-independent fixed cell size of 16px,
-matching the reference project's "grid resolution" being a separate control from tone count).
+`packages/core/src/shapes.ts`) — uses `params.cellSize` directly as both `cellPx` and `cellH`
+(square cells; the reference project's "grid resolution" control, independent from tone
+count). `cols = floor(pixels.width / cellSize)`, `rows = floor(pixels.height / cellSize)`.
 Calls `sampleLuminanceGrid`, buckets each cell's luminance into `toneCount` zones (applying
 `invert` to the bucket index), and computes `scale` (lerp between `scaleMin`/`scaleMax` by
 normalized luminance) and `rotationDeg` (`rotation` plus, if `randomRotation`, a random
@@ -134,8 +134,8 @@ export const shapeSlotsAtom = new Atom<ShapeSlot[]>(Array(7).fill(null).map(() =
 - A RENDER MODE toggle (two buttons, ASCII / SHAPES) mounted next to the existing SOURCE
   section, following the same visual pattern as `source-selector.ts`.
 - The PARAMETERS section becomes mode-aware: when `renderModeAtom` is `'ascii'`, renders the
-  existing 8-dial grid unchanged; when `'shapes'`, renders a dial grid for `toneCount`,
-  `scaleMin`, `scaleMax`, `rotation`, plus toggle-style controls for `shapeMode`,
+  existing 8-dial grid unchanged; when `'shapes'`, renders a dial grid for `cellSize`,
+  `toneCount`, `scaleMin`, `scaleMax`, `rotation`, plus toggle-style controls for `shapeMode`,
   `randomRotation`, `invert`.
 - A new SHAPES panel (new file `packages/studio/src/ui/shape-slots.ts`), visible only in
   shapes mode: 7 slots, each with a file-upload button (accepts `.svg`) and a color input.
@@ -145,7 +145,8 @@ export const shapeSlotsAtom = new Atom<ShapeSlot[]>(Array(7).fill(null).map(() =
 **`loop.ts`:** `tick()` branches on `renderModeAtom.get()`. Shapes branch calls
 `renderShapes(pixels, shapeParamsAtom.get())` then `paintShapesToCanvas(...)` with the cached
 rasterized images for the current `shapeSlotsAtom` value. Canvas resize logic is adapted to
-use the fixed shape-mode cell size instead of the ASCII font-derived cell size.
+size the canvas from `frame.cols/rows × shapeParams.cellSize` instead of the ASCII
+font-derived cell size.
 
 **Export (`export/preset.ts`):** `PresetV1` gains optional fields:
 ```ts
@@ -164,8 +165,9 @@ design."
 
 - `packages/core/src/tests/shapes.test.ts`: `renderShapes` with a synthetic gradient
   `ImageData` asserts monotonic tone-bucket assignment (darker cells → lower `toneIndex`),
-  correct `cells.length === cols * rows`, `invert` flips bucket direction, `scale` values fall
-  within `[scaleMin, scaleMax]`.
+  correct `cols`/`rows` for a given `cellSize` (`cols === floor(width / cellSize)`, same for
+  rows), correct `cells.length === cols * rows`, `invert` flips bucket direction, `scale`
+  values fall within `[scaleMin, scaleMax]`.
 - `packages/core/src/tests/svg-raster.test.ts`: `recolorSvg` on a sample `<svg><circle
   fill="red"/></svg>` produces the requested color; a stroke-only SVG is left with its
   original stroke (documented caveat, asserted as current behavior not a bug).
@@ -174,11 +176,3 @@ design."
 - `packages/studio/src/tests/smoke.test.ts`: extend with a shapes-mode smoke test —
   `renderShapes` + `paintShapesToCanvas` with default params and a solid-color `ImageData`
   produces a non-throwing paint call (canvas mocked as in the existing ASCII smoke test).
-
-## Open questions resolved during design
-
-- **Shape-mode grid resolution:** the reference project has an explicit "grid resolution"
-  control (4–160 cells) separate from tone count. To keep scope tight, this project does not
-  add a second grid-resolution dial for shapes mode — it uses a fixed 16px cell size. If this
-  turns out to feel wrong once built, a `gridSize` dial can be added in a follow-up without
-  restructuring `ShapeParams`.
