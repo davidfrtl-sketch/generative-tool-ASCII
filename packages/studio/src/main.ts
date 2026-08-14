@@ -5,7 +5,7 @@ import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
 import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
 import { mountShapeSlots } from './ui/shape-slots.js';
-import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom } from './state.js';
+import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom, scanlinesAtom } from './state.js';
 import { initLoop, setSource, startLoop, renderCurrentFrame } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import type { LottieSource } from './sources/lottie.js';
@@ -24,6 +24,13 @@ const CHARSET_MAP = ['ascii', 'block', 'binary', 'dots'] as const;
 
 // Header
 mountHeader(document.getElementById('header')!);
+
+// CRT scanline overlay toggle
+const scanlinesEl = document.querySelector('.scanlines') as HTMLElement;
+scanlinesEl.style.display = scanlinesAtom.get() ? 'block' : 'none';
+scanlinesAtom.subscribe(on => {
+  scanlinesEl.style.display = on ? 'block' : 'none';
+});
 
 // Source selector
 mountSourceSelector(document.getElementById('section-source')!);

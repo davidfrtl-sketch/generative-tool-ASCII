@@ -40,6 +40,7 @@ export const sourceAtom     = new Atom<SourceMode>('lottie');
 export const playingAtom    = new Atom<boolean>(false);
 export const recordingAtom  = new Atom<boolean>(false);
 export const resolutionAtom = new Atom<Resolution>(RESOLUTIONS[1]); // HD default
+export const scanlinesAtom  = new Atom<boolean>(true);
 
 export type RenderMode = 'ascii' | 'shapes';
 

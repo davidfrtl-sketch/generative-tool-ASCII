@@ -1,10 +1,11 @@
-import { sourceAtom, recordingAtom, resolutionAtom, RESOLUTIONS } from '../state.js';
+import { sourceAtom, recordingAtom, resolutionAtom, scanlinesAtom, RESOLUTIONS } from '../state.js';
 
 export function mountHeader(el: HTMLElement) {
   const render = () => {
-    const src = sourceAtom.get().toUpperCase();
-    const rec = recordingAtom.get();
-    const res = resolutionAtom.get();
+    const src   = sourceAtom.get().toUpperCase();
+    const rec   = recordingAtom.get();
+    const res   = resolutionAtom.get();
+    const crtOn = scanlinesAtom.get();
     el.innerHTML = `
       <div class="brand">
         <span class="logo"></span>
@@ -18,6 +19,10 @@ export function mountHeader(el: HTMLElement) {
           style="cursor:pointer;user-select:none;border-bottom:1px solid #d4d4d0">
           OUT <b>${res.label}</b>
         </span>
+        <span id="crt-btn" title="Toggle scanline overlay"
+          style="cursor:pointer;user-select:none;border-bottom:1px solid #d4d4d0">
+          CRT <b>${crtOn ? 'ON' : 'OFF'}</b>
+        </span>
         ${rec ? '<span class="rec-indicator">● REC</span>' : ''}
       </div>
     `;
@@ -26,11 +31,15 @@ export function mountHeader(el: HTMLElement) {
       const next = RESOLUTIONS[(idx + 1) % RESOLUTIONS.length];
       resolutionAtom.set(next);
     });
+    el.querySelector('#crt-btn')?.addEventListener('click', () => {
+      scanlinesAtom.set(!scanlinesAtom.get());
+    });
   };
   render();
   sourceAtom.subscribe(render);
   recordingAtom.subscribe(render);
   resolutionAtom.subscribe(render);
+  scanlinesAtom.subscribe(render);
 }
 
 export function updateFPS(fps: number) {
