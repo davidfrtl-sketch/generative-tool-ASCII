@@ -136,23 +136,43 @@ function renderParamsSection(): void {
         <rotary-dial label="jitter"     min="0"    max="1"    value="${p.jitter}"     step="0.01" format="toFixed:2" default="0.15"></rotary-dial>
         <rotary-dial label="line-h"     min="1"    max="3"    value="${p.lineHeight}" step="0.1"  format="toFixed:1" default="2"></rotary-dial>
         <rotary-dial label="font"       min="0"    max="0.99" value="${p.fontIndex}"  step="0.33" format="font"      default="0"></rotary-dial>
-      </div>
-      <div style="display:flex;gap:12px;margin-top:10px">
-        <label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:#8a8a87">
-          BG
-          <input id="ascii-bg-color" type="color" value="${bgColorAtom.get()}" style="width:32px;height:22px;border:none;padding:0;cursor:pointer" />
-        </label>
-        <label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:#8a8a87">
-          CHAR
-          <input id="ascii-fg-color" type="color" value="${fgColorAtom.get()}" style="width:32px;height:22px;border:none;padding:0;cursor:pointer" />
-        </label>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <label style="
+            width:56px;height:56px;border-radius:50%;cursor:pointer;display:block;overflow:hidden;position:relative;
+            box-shadow:0 1px 0 #fff inset,0 -1px 2px rgba(0,0,0,.15) inset,0 2px 4px rgba(0,0,0,.18);
+          ">
+            <input id="ascii-bg-color" type="color" value="${bgColorAtom.get()}" style="
+              position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);
+              border:none;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;
+            " />
+          </label>
+          <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.16em;color:#8a8a87">bg</span>
+          <span id="ascii-bg-value" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#1a1a1a">${bgColorAtom.get()}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <label style="
+            width:56px;height:56px;border-radius:50%;cursor:pointer;display:block;overflow:hidden;position:relative;
+            box-shadow:0 1px 0 #fff inset,0 -1px 2px rgba(0,0,0,.15) inset,0 2px 4px rgba(0,0,0,.18);
+          ">
+            <input id="ascii-fg-color" type="color" value="${fgColorAtom.get()}" style="
+              position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);
+              border:none;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;
+            " />
+          </label>
+          <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.16em;color:#8a8a87">char</span>
+          <span id="ascii-fg-value" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#1a1a1a">${fgColorAtom.get()}</span>
+        </div>
       </div>
     `;
     paramsSection.querySelector('#ascii-bg-color')!.addEventListener('input', (e) => {
-      bgColorAtom.set((e.target as HTMLInputElement).value);
+      const value = (e.target as HTMLInputElement).value;
+      bgColorAtom.set(value);
+      paramsSection.querySelector('#ascii-bg-value')!.textContent = value;
     });
     paramsSection.querySelector('#ascii-fg-color')!.addEventListener('input', (e) => {
-      fgColorAtom.set((e.target as HTMLInputElement).value);
+      const value = (e.target as HTMLInputElement).value;
+      fgColorAtom.set(value);
+      paramsSection.querySelector('#ascii-fg-value')!.textContent = value;
     });
     return;
   }
