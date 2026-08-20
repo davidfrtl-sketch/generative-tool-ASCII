@@ -38,15 +38,6 @@ export function mountShapeSlots(el: HTMLElement): void {
         }
         .shape-upload-btn:hover { border-color: #1a1a1a; color: #1a1a1a; }
         .shape-upload-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-        .shape-color-btn {
-          display: block; width: 22px; height: 22px; border-radius: 50%;
-          cursor: pointer; overflow: hidden; position: relative;
-          box-shadow: 0 1px 0 #fff inset, 0 -1px 1px rgba(0,0,0,.15) inset, 0 1px 3px rgba(0,0,0,.18);
-        }
-        .shape-color-btn input {
-          position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
-          border: none; padding: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
-        }
       </style>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
         ${slots.map((slot, i) => `
@@ -62,7 +53,7 @@ export function mountShapeSlots(el: HTMLElement): void {
                   <path d="M12 16V4" /><path d="M6 10l6-6 6 6" /><path d="M4 20h16" />
                 </svg>
               </label>
-              <label class="shape-color-btn" title="Tone colour">
+              <label class="color-dial" style="width:22px;height:22px" title="Tone colour">
                 <input type="color" data-color="${i}" value="${slot.color}" />
               </label>
             </div>

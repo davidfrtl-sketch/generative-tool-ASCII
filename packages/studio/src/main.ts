@@ -137,27 +137,15 @@ function renderParamsSection(): void {
         <rotary-dial label="line-h"     min="1"    max="3"    value="${p.lineHeight}" step="0.1"  format="toFixed:1" default="2"></rotary-dial>
         <rotary-dial label="font"       min="0"    max="0.99" value="${p.fontIndex}"  step="0.33" format="font"      default="0"></rotary-dial>
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-          <label style="
-            width:56px;height:56px;border-radius:50%;cursor:pointer;display:block;overflow:hidden;position:relative;
-            box-shadow:0 1px 0 #fff inset,0 -1px 2px rgba(0,0,0,.15) inset,0 2px 4px rgba(0,0,0,.18);
-          ">
-            <input id="ascii-bg-color" type="color" value="${bgColorAtom.get()}" style="
-              position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);
-              border:none;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;
-            " />
+          <label class="color-dial" style="width:56px;height:56px">
+            <input id="ascii-bg-color" type="color" value="${bgColorAtom.get()}" />
           </label>
           <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.16em;color:#8a8a87">bg</span>
           <span id="ascii-bg-value" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#1a1a1a">${bgColorAtom.get()}</span>
         </div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-          <label style="
-            width:56px;height:56px;border-radius:50%;cursor:pointer;display:block;overflow:hidden;position:relative;
-            box-shadow:0 1px 0 #fff inset,0 -1px 2px rgba(0,0,0,.15) inset,0 2px 4px rgba(0,0,0,.18);
-          ">
-            <input id="ascii-fg-color" type="color" value="${fgColorAtom.get()}" style="
-              position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);
-              border:none;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;
-            " />
+          <label class="color-dial" style="width:56px;height:56px">
+            <input id="ascii-fg-color" type="color" value="${fgColorAtom.get()}" />
           </label>
           <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.16em;color:#8a8a87">char</span>
           <span id="ascii-fg-value" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#1a1a1a">${fgColorAtom.get()}</span>
@@ -187,6 +175,13 @@ function renderParamsSection(): void {
       <rotary-dial label="scale-max" min="0" max="1"   value="${sp.scaleMax}"  step="0.05" format="toFixed:2" default="1"></rotary-dial>
       <rotary-dial label="rotation"  min="0" max="270" value="${sp.rotation}"  step="90"   format="toFixed:0" default="0"></rotary-dial>
       <rotary-dial label="single"    min="0" max="6"   value="${sp.singleShapeIndex}" step="1" format="toFixed:0" default="0"></rotary-dial>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <label class="color-dial" style="width:56px;height:56px">
+          <input id="shapes-bg-color" type="color" value="${bgColorAtom.get()}" />
+        </label>
+        <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.16em;color:#8a8a87">bg</span>
+        <span id="shapes-bg-value" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#1a1a1a">${bgColorAtom.get()}</span>
+      </div>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button class="t-btn" id="toggle-shape-mode"  style="flex:1 1 auto">MODE: ${sp.shapeMode === 'per-tone' ? 'PER-TONE' : 'SINGLE'}</button>
@@ -194,6 +189,11 @@ function renderParamsSection(): void {
       <button class="t-btn" id="toggle-invert"      style="flex:1 1 auto">INVERT: ${sp.invert ? 'ON' : 'OFF'}</button>
     </div>
   `;
+  paramsSection.querySelector('#shapes-bg-color')!.addEventListener('input', (e) => {
+    const value = (e.target as HTMLInputElement).value;
+    bgColorAtom.set(value);
+    paramsSection.querySelector('#shapes-bg-value')!.textContent = value;
+  });
   paramsSection.querySelector('#toggle-shape-mode')!.addEventListener('click', () => {
     shapeParamsAtom.update(p => ({ ...p, shapeMode: p.shapeMode === 'per-tone' ? 'single' : 'per-tone' }));
     renderParamsSection();

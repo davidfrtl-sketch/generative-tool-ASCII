@@ -198,3 +198,31 @@ html, body {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+/* Rotary-dial-styled colour swatch wrapping a native <input type="color">.
+   Size is set per usage (width/height); this handles the shared shape,
+   shadow, and stripping the browser's own colour-swatch chrome (Chrome/
+   Safari draw a bezel around the swatch that survives -webkit-appearance:
+   none unless its own pseudo-elements are targeted directly). */
+.color-dial {
+  display: block;
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 1px 0 #fff inset, 0 -1px 2px rgba(0,0,0,.15) inset, 0 2px 4px rgba(0,0,0,.18);
+}
+.color-dial input {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.color-dial input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-dial input::-webkit-color-swatch { border: none; }
+.color-dial input::-moz-color-swatch { border: none; }
