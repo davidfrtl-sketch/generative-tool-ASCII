@@ -42,12 +42,12 @@ export const recordingAtom  = new Atom<boolean>(false);
 export const resolutionAtom = new Atom<Resolution>(RESOLUTIONS[1]); // HD default
 export const scanlinesAtom  = new Atom<boolean>(true);
 export const bgColorAtom    = new Atom<string>('#1a1a1a');
-export const fgColorAtom    = new Atom<string>('#d8ff3e');
+export const fgColorAtom    = new Atom<string>('#ffe102');
 
 export type RenderMode = 'ascii' | 'shapes';
 
 export const renderModeAtom  = new Atom<RenderMode>('ascii');
 export const shapeParamsAtom = new Atom<ShapeParams>({ ...DEFAULT_SHAPE_PARAMS });
 export const shapeSlotsAtom  = new Atom<ShapeSlot[]>(
-  Array.from({ length: 7 }, () => ({ svg: '', color: '#d8ff3e' })),
+  Array.from({ length: 7 }, () => ({ svg: '', color: '#ffe102' })),
 );
