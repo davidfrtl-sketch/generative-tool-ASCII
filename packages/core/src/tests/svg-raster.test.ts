@@ -27,4 +27,19 @@ describe('recolorSvg', () => {
     const output = recolorSvg(input, '#ffffff');
     expect((output.match(/fill="#ffffff"/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
+
+  it('recolors fill set via inline style attribute', () => {
+    const input  = '<svg xmlns="http://www.w3.org/2000/svg"><path style="fill:#ffffff;stroke:none" d="M0 0"/></svg>';
+    const output = recolorSvg(input, '#123456');
+    expect(output).toContain('fill:#123456');
+    expect(output).not.toContain('fill:#ffffff');
+  });
+
+  it('recolors fill declared via a <style> CSS class block (Figma/Illustrator exports)', () => {
+    const input  =
+      '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#ffffff;}</style><path class="a" d="M0 0"/></svg>';
+    const output = recolorSvg(input, '#123456');
+    expect(output).toContain('fill:#123456');
+    expect(output).not.toContain('fill:#ffffff');
+  });
 });
