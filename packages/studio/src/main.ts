@@ -5,7 +5,7 @@ import { mountSourceSelector } from './ui/source-selector.js';
 import { mountTransport } from './ui/transport.js';
 import { mountRenderModeToggle } from './ui/render-mode-toggle.js';
 import { mountShapeSlots } from './ui/shape-slots.js';
-import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom, scanlinesAtom } from './state.js';
+import { paramsAtom, sourceAtom, playingAtom, recordingAtom, resolutionAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom, scanlinesAtom, bgColorAtom, fgColorAtom } from './state.js';
 import { initLoop, setSource, startLoop, renderCurrentFrame } from './loop.js';
 import { createLottieSource, openLottiePicker } from './sources/lottie.js';
 import type { LottieSource } from './sources/lottie.js';
@@ -30,6 +30,14 @@ const scanlinesEl = document.querySelector('.scanlines') as HTMLElement;
 scanlinesEl.style.display = scanlinesAtom.get() ? 'block' : 'none';
 scanlinesAtom.subscribe(on => {
   scanlinesEl.style.display = on ? 'block' : 'none';
+});
+
+// Preview box background colour — drives the --display CSS var (used by
+// .display-wrap's own background, visible in any letterbox gap and before
+// a source is loaded) so it matches whatever the canvas itself is painted with.
+document.documentElement.style.setProperty('--display', bgColorAtom.get());
+bgColorAtom.subscribe(color => {
+  document.documentElement.style.setProperty('--display', color);
 });
 
 // Source selector
@@ -129,7 +137,23 @@ function renderParamsSection(): void {
         <rotary-dial label="line-h"     min="1"    max="3"    value="${p.lineHeight}" step="0.1"  format="toFixed:1" default="2"></rotary-dial>
         <rotary-dial label="font"       min="0"    max="0.99" value="${p.fontIndex}"  step="0.33" format="font"      default="0"></rotary-dial>
       </div>
+      <div style="display:flex;gap:12px;margin-top:10px">
+        <label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:#8a8a87">
+          BG
+          <input id="ascii-bg-color" type="color" value="${bgColorAtom.get()}" style="width:32px;height:22px;border:none;padding:0;cursor:pointer" />
+        </label>
+        <label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;color:#8a8a87">
+          CHAR
+          <input id="ascii-fg-color" type="color" value="${fgColorAtom.get()}" style="width:32px;height:22px;border:none;padding:0;cursor:pointer" />
+        </label>
+      </div>
     `;
+    paramsSection.querySelector('#ascii-bg-color')!.addEventListener('input', (e) => {
+      bgColorAtom.set((e.target as HTMLInputElement).value);
+    });
+    paramsSection.querySelector('#ascii-fg-color')!.addEventListener('input', (e) => {
+      fgColorAtom.set((e.target as HTMLInputElement).value);
+    });
     return;
   }
 

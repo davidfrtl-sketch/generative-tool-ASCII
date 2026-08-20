@@ -41,6 +41,8 @@ export const playingAtom    = new Atom<boolean>(false);
 export const recordingAtom  = new Atom<boolean>(false);
 export const resolutionAtom = new Atom<Resolution>(RESOLUTIONS[1]); // HD default
 export const scanlinesAtom  = new Atom<boolean>(true);
+export const bgColorAtom    = new Atom<string>('#1a1a1a');
+export const fgColorAtom    = new Atom<string>('#d8ff3e');
 
 export type RenderMode = 'ascii' | 'shapes';
 

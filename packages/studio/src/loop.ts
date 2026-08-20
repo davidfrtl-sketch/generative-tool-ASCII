@@ -1,5 +1,5 @@
 import { renderAscii, paintToCanvas, FONT_FAMILIES, renderShapes, paintShapesToCanvas } from '@gv/core';
-import { paramsAtom, playingAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom } from './state.js';
+import { paramsAtom, playingAtom, renderModeAtom, shapeParamsAtom, shapeSlotsAtom, bgColorAtom, fgColorAtom } from './state.js';
 import { updateFPS } from './ui/header.js';
 import type { LottieSource } from './sources/lottie.js';
 
@@ -94,6 +94,8 @@ function tickAscii(pixels: ImageData): void {
   paintToCanvas(frame, ctx, {
     font:       `${fontSize}px ${fontFamily}`,
     lineHeight: lh,
+    bg:         bgColorAtom.get(),
+    fg:         fgColorAtom.get(),
   });
 }
 
@@ -110,7 +112,7 @@ function tickShapes(pixels: ImageData): void {
   paintShapesToCanvas(frame, ctx, slots, state.shapeImages, {
     cellPx: shapeParams.cellSize,
     cellH:  shapeParams.cellSize,
-    bg:     '#1a1a1a',
+    bg:     bgColorAtom.get(),
   });
 }
 
